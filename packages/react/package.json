@@ -1,6 +1,6 @@
 {
   "name": "@kingne/ui-engine-react",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Composable React 19 components, headless hooks and ready-to-use styles for UI Engine.",
   "private": true,
   "type": "module",

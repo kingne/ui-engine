@@ -67,7 +67,7 @@ bun run dev
 
 ```sh
 npx shadcn@latest init
-npx shadcn@latest add https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.2/r/button.json
+npx shadcn@latest add https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.3/r/button.json
 ```
 
 ```tsx
@@ -87,7 +87,7 @@ CLI 将组件、依赖的本地文件和文档基础示例需要的其他部件�
 ```json
 {
   "registries": {
-    "@ui-engine": "https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.2/r/{name}.json"
+    "@ui-engine": "https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.3/r/{name}.json"
   }
 }
 ```
@@ -97,7 +97,7 @@ npx shadcn@latest search @ui-engine -q date
 npx shadcn@latest add @ui-engine/date-time-range-picker @ui-engine/checkbox-group
 ```
 
-[Registry 索引](https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.2/r/registry.json)覆盖组件目录和可选的 `animated-tabs-indicator`。用 `--dry-run` 预览变更，更新前检查本地定制过的文件。自托管时可在组件页选择“切换到本站地址”，详见[官网开发文档](apps/playground/README.md)。
+[Registry 索引](https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.3/r/registry.json)覆盖组件目录和可选的 `animated-tabs-indicator`。用 `--dry-run` 预览变更，更新前检查本地定制过的文件。自托管时可在组件页选择“切换到本站地址”，详见[官网开发文档](apps/playground/README.md)。
 
 ### 通过 npm 使用预编译组件
 
@@ -115,7 +115,7 @@ npm install @kingne/ui-engine-react
 使用 npm 的应用在根目录执行以下命令。
 
 ```sh
-npm install ./vendor/kingne-ui-engine-core-0.0.2.tgz ./vendor/kingne-ui-engine-dom-0.0.2.tgz ./vendor/kingne-ui-engine-react-0.0.2.tgz
+npm install ./vendor/kingne-ui-engine-core-0.0.3.tgz ./vendor/kingne-ui-engine-dom-0.0.3.tgz ./vendor/kingne-ui-engine-react-0.0.3.tgz
 ```
 
 使用 Bun 1.3.6 时，先将下面的 `overrides` 合并到应用的 `package.json`。这样 Bun 解析 React 包的传递依赖时，会使用同一组本地文件。
@@ -123,14 +123,14 @@ npm install ./vendor/kingne-ui-engine-core-0.0.2.tgz ./vendor/kingne-ui-engine-d
 ```json
 {
   "overrides": {
-    "@kingne/ui-engine-core": "file:./vendor/kingne-ui-engine-core-0.0.2.tgz",
-    "@kingne/ui-engine-dom": "file:./vendor/kingne-ui-engine-dom-0.0.2.tgz"
+    "@kingne/ui-engine-core": "file:./vendor/kingne-ui-engine-core-0.0.3.tgz",
+    "@kingne/ui-engine-dom": "file:./vendor/kingne-ui-engine-dom-0.0.3.tgz"
   }
 }
 ```
 
 ```sh
-bun add ./vendor/kingne-ui-engine-core-0.0.2.tgz ./vendor/kingne-ui-engine-dom-0.0.2.tgz ./vendor/kingne-ui-engine-react-0.0.2.tgz
+bun add ./vendor/kingne-ui-engine-core-0.0.3.tgz ./vendor/kingne-ui-engine-dom-0.0.3.tgz ./vendor/kingne-ui-engine-react-0.0.3.tgz
 ```
 
 </details>
