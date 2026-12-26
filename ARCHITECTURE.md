@@ -38,7 +38,7 @@
 - [样式入口](packages/react/styles.css) 统一引用主题变量与默认动画。构建安装包时只扫描 Registry，避免引入 Playground 专用布局。应用自行决定是否引入预编译 CSS。
 - [目录](apps/playground/src/catalog.ts) 中每个条目对应一个预览、一个可交互的示例和一段可复制的代码。更改导出时，用 [独立安装测试](scripts/test-package.ts) 检查构建后的模块、声明文件、样式和示例，避免依赖工作区专用路径。
 - [shadcn Registry](apps/playground/registry.ts) 从同一份目录和组件源码生成。每个条目的 URL 可以独立安装，包含实现和基础示例依赖的本地文件。文件写入 `@ui/ui-engine/`，保留项目的主题和现有同名组件。交互行为继续复用已发布的 React 包，按需引入局部动画样式。
-- CLI 和 npm 示例共享 JSX。子组件与主组件共用文件时，在[导入映射](apps/playground/src/registry-example.ts)登记归属。新增组件后执行 `bun run test:registry`，确保每个示例单独安装也能编译。Registry 使用自己的版本号，发布不要求更改运行时包的版本。
+- CLI 和 npm 示例共享 JSX。子组件与主组件共用文件时，在[导入映射](apps/playground/src/registry-example.ts)登记归属。新增组件后执行 `bun run test:registry`，确保每个示例单独安装也能编译。Registry 保留独立的版本字段和构建入口。通过[版本标签统一发布](README.md#发布到-npm)时，四个包使用同一个版本，并按依赖顺序发布已经通过验证的压缩包。
 - [GitHub Registry](registry.json) 直接读取指定提交的源文件。组件应显式导入依赖的动画 CSS 和辅助模块，生成器只负责收集文件并指定安装路径。修改条目或依赖后运行 `bun run registry:sync`，通过[一致性测试](tests/shadcn-registry.test.ts)核对 GitHub、官网和 npm Registry 安装内容。
 
 ### 复合组件的设计原则

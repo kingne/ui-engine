@@ -96,6 +96,11 @@ try {
         {
           name: pkg.name,
           description: pkg.description,
+          repository: {
+            type: 'git',
+            url: 'git+https://github.com/kingne/ui-engine.git',
+            directory: `packages/${name}`,
+          },
           publishConfig: { access: 'public' },
           version: pkg.version,
           type: 'module',

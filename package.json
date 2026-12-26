@@ -16,6 +16,7 @@
     "build:lib": "bun scripts/build-library.ts",
     "build:registry": "bun scripts/build-registry.ts",
     "registry:sync": "bun scripts/sync-registry.ts",
+    "release:prepare": "bun scripts/prepare-release.ts",
     "test:registry": "bun run build:registry && bun scripts/test-registry.ts",
     "test:package": "bun run build:lib && bun scripts/test-package.ts"
   },

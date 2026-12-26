@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { entries, slug } from '../apps/playground/src/catalog';
 import { localExampleCode } from '../apps/playground/src/registry-example';
+import reactPackage from '../packages/react/package.json';
 import pkg from '../registry/package.json';
 
 interface RegistryItem {
@@ -45,8 +46,8 @@ try {
       )
     ) {
       assert(
-        item.dependencies?.some((dep) => /^@kingne\/ui-engine-react(@|$)/.test(dep)),
-        `Missing React package: ${name}`,
+        item.dependencies?.includes(`${reactPackage.name}@${reactPackage.version}`),
+        `Missing matching React package: ${name}`,
       );
     }
 

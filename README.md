@@ -1736,3 +1736,25 @@ bun run test:registry
 `bun run build:registry` 单独生成 `dist/registry/r/` 和 Registry 的 npm 压缩包。`bun run test:registry` 重新构建 Registry，逐个隔离安装文件，验证本地依赖、样式、共享文件一致性和所有文档示例的 TypeScript 编译。
 
 `bun run build` 构建 Playground 和本地安装包。`bun run test:package` 重新构建安装包，在临时目录用 npm 离线安装，再用 TypeScript 编译目录中的全部示例，并通过 Node 验证 ESM、样式与 React 服务端渲染。该检查需要本机提供 Node 与 npm。
+
+## 发布到 npm
+
+[Publish npm packages](https://github.com/kingne/ui-engine/actions/workflows/publish-npm.yml) 只在推送新版本标签时公开发布。普通的 `main` 推送仍由网站工作流处理。可以先在 Actions 页面选择 **Run workflow**，输入计划发布的标签。这种手动运行只会检查和模拟发布。
+
+| 新标签 | 四个包的版本 | npm 渠道 |
+| --- | --- | --- |
+| `v1.2.3` | `1.2.3` | `latest` |
+| `v1.2.3-rc.1` | `1.2.3-rc.1` | `next` |
+
+确认演练通过后，在要发布的提交上创建标签。下面的命令会触发真实发布，先将示例标签替换为新版本。
+
+```sh
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+[工作流](.github/workflows/publish-npm.yml) 先检查已提交的 Registry，再在临时工作区按标签同步四个包的版本、`CORE_VERSION`、内部依赖和 Registry。测试、类型检查、lint、shadcn 校验、安装及 SSR 测试和 npm 模拟发布全部通过后，发布任务才会按 Core → DOM → React → Registry 的顺序上传同一批压缩包。
+
+- **更新官网版本**时，先确认新版本已能从 npm 和 jsDelivr 安装。工作流不会向 `main` 写入。在本地执行 `bun run release:prepare v1.2.3`，检查版本、锁文件、文档和 `registry.json` 差异后提交到 `main`，即可更新官网固定版本的链接。
+- **重试失败的发布**时，先排除原因，再到原运行记录选择 **Re-run failed jobs**。npm 逐包发布，重试只跳过版本和内容校验值都相同的包。同版本内容冲突或渠道已有更高版本时会停止。需要修改已发布内容时使用新版本。
+- **发布权限**由四个包各自的 [npm 可信发布](https://docs.npmjs.com/trusted-publishers/) 配置授予，均绑定到 `kingne/ui-engine`、`publish-npm.yml` 和 GitHub 的 `npm` 环境。该环境只允许 `v*.*.*` 标签。只有发布任务拥有 OIDC 写权限，无需长期 npm 令牌。

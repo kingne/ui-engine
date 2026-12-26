@@ -84,10 +84,12 @@ try {
     import {readFileSync} from 'node:fs';
     import {createElement as h} from 'react';
     import {renderToString} from 'react-dom/server';
-    import {Field} from '@kingne/ui-engine-core';
+    import {CORE_VERSION, Field} from '@kingne/ui-engine-core';
     import {computePosition} from '@kingne/ui-engine-dom';
     import {DatePicker} from '@kingne/ui-engine-react';
     import {Button, Calendar} from '@kingne/ui-engine-react/ui';
+    const core = JSON.parse(readFileSync('node_modules/@kingne/ui-engine-core/package.json', 'utf8'));
+    assert.equal(CORE_VERSION, core.version);
     assert.equal(new Field('ready').get(),'ready');
     assert.equal(typeof computePosition,'function');
     assert.match(renderToString(h(DatePicker,{label:'Visit',value:'2028-02-29',onValueChange(){}})),/2028-02-29/);

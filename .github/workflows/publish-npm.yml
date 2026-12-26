@@ -1,0 +1,93 @@
+name: Publish npm packages
+run-name: ${{ github.event_name == 'push' && 'Publish' || 'Dry run' }} ${{ inputs.tag || github.ref_name }}
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Dry run only. Enter a release tag such as v1.2.3 or v1.2.3-rc.1'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-${{ github.event_name }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  verify:
+    name: Verify and pack
+    if: github.event_name == 'workflow_dispatch' || (github.event.created && !github.event.deleted)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+
+      - name: Check committed GitHub registry before updating release versions
+        run: |
+          bun run registry:sync
+          git diff --exit-code -- registry.json
+      - name: Prepare packages for the tag in this checkout
+        run: bun run release:prepare "$RELEASE_TAG"
+      - run: bun run test
+      - run: bun run typecheck
+      - run: bun run --filter @ui-engine/playground lint
+      - name: Validate shadcn registry and compile all examples
+        run: |
+          npx --yes --ignore-scripts shadcn@4.24.1 registry validate ./registry.json
+          bun run test:registry
+      - name: Test packaged libraries, types, CSS and SSR
+        run: bun run test:package
+      - name: Check all npm versions and simulate publishing
+        run: bun scripts/publish-npm.ts --dry-run "$RELEASE_TAG"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-packages
+          path: dist/kingne-ui-engine-*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish Core, DOM, React and Registry
+    needs: verify
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'kingne/ui-engine'
+    environment: npm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-packages
+          path: dist
+      - name: Publish tested archives with npm trusted publishing
+        run: bun scripts/publish-npm.ts --publish "$RELEASE_TAG"

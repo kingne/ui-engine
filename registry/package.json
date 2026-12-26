@@ -3,6 +3,11 @@
   "version": "0.0.1",
   "description": "Install editable UI Engine components, Tailwind CSS 4 styles and React 19 hooks with the shadcn CLI.",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kingne/ui-engine.git",
+    "directory": "registry"
+  },
   "files": [
     "registry.json",
     "r/*.json"
