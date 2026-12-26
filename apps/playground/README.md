@@ -12,6 +12,8 @@
 
 推送到 `main` 会触发 [Verify and deploy docs](https://github.com/kingne/ui-engine/actions/workflows/pages.yml)。也可以在这个页面选择 `Run workflow`，指定 `main` 重新发布。
 
+[npm 正式发布](../../README.md#发布后的版本同步)会等待四个包和 jsDelivr 的固定版本文件通过下载校验，再将版本变更提交到 `main` 并显式调度同一个官网工作流。预发布版和重复同步不会触发部署。
+
 1. 按锁文件安装依赖，运行测试、类型检查和 lint。重新生成根目录 `registry.json` 并检查 Git 差异，用 shadcn CLI 校验文件引用，再验证各个安装项、示例、npm 包和 SSR。索引过期时，本地运行 `bun run registry:sync`，将更新的索引和源码一起提交。
 2. 检查通过后构建官网。将站点的 `registry.json` 和 `r/` 与已经验证的 Registry 逐文件比较。只上传 `apps/playground/dist/`，不发布 npm 包。
 3. 独立的部署任务将构建产物发布到 [GitHub Pages](https://kingne.github.io/ui-engine/)。原官网通过 Sites 从这个固定地址读取公开文件，保留现有页面和安装链接。无需手动上传静态快照。
@@ -59,4 +61,4 @@ npx shadcn@latest add http://127.0.0.1:5201/r/button.json
 
 自托管完整官网时，保留静态目录下的 `r/` 文件夹。仅需 Registry 时，在根目录运行 `bun run build:registry` 并托管 `dist/registry/r/`。在目标项目的 `components.json` 中将 `registries["@ui-engine"]` 指向对应的完整 URL 模板，保留 `{name}.json` 占位符。
 
-官网默认使用 [Registry 包](../../registry/package.json) 对应版本的 jsDelivr 地址。点击“切换到本站地址”可以改用当前站点的 Registry，安装命令和命名空间配置会保留部署子目录。发布新版本时同步更新[包内说明](../../registry/README.md)和根目录 README，并验证公网安装。
+官网默认使用 [Registry 包](../../registry/package.json) 对应版本的 jsDelivr 地址。点击“切换到本站地址”可以改用当前站点的 Registry，安装命令和命名空间配置会保留部署子目录。正式发布时，[包内说明](../../registry/README.md)和根目录 README 中的固定版本链接会自动更新。

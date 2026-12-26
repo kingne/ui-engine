@@ -10,6 +10,10 @@ on:
         description: 'Dry run only. Enter a release tag such as v1.2.3 or v1.2.3-rc.1'
         required: true
         type: string
+      check_published:
+        description: 'Also check downloads for an already published version (read-only)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -91,3 +95,87 @@ jobs:
           path: dist
       - name: Publish tested archives with npm trusted publishing
         run: bun scripts/publish-npm.ts --publish "$RELEASE_TAG"
+
+  availability:
+    name: Verify public npm and jsDelivr downloads
+    needs: [verify, publish]
+    if: >-
+      !cancelled() && needs.verify.result == 'success' &&
+      (needs.publish.result == 'success' ||
+       (github.event_name == 'workflow_dispatch' && inputs.check_published))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-packages
+          path: dist
+      - run: bun run release:verify "$RELEASE_TAG"
+
+  sync:
+    name: Sync stable versions to main
+    needs: availability
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.prepare.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Prepare a version-only commit on the current main
+        id: prepare
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" HEAD || {
+            echo "::error::The release commit must be on main before syncing"
+            exit 1
+          }
+          bun run release:prepare "$RELEASE_TAG" --sync-main
+          git add -- README.md bun.lock packages/{core,dom,react}/package.json \
+            packages/core/src/index.ts registry.json registry/README.md registry/package.json
+          git diff --exit-code
+          if git diff --cached --quiet; then
+            echo "main is already synchronized with $RELEASE_TAG"
+            exit 0
+          fi
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "chore: sync npm release $RELEASE_TAG"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Push without overwriting concurrent main changes
+        id: push
+        if: steps.prepare.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main
+
+  deploy:
+    name: Trigger the existing Pages workflow
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      # Push events from GITHUB_TOKEN do not start the normal main workflow.
+      - name: Dispatch Pages on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

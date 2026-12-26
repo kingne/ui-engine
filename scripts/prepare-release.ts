@@ -20,12 +20,20 @@ export function parseReleaseTag(tag: string) {
 }
 
 if (import.meta.main) {
-  const { version } = parseReleaseTag(process.argv[2] ?? '');
+  const { version, channel } = parseReleaseTag(process.argv[2] ?? '');
+  const syncMain = process.argv[3] === '--sync-main';
+  if (syncMain) assert.equal(channel, 'latest', 'Only stable releases can update main');
   process.chdir(`${import.meta.dir}/..`);
-  for (const name of packages) {
+  const manifests = packages.map((name) => {
     const path = name === 'registry' ? 'registry/package.json' : `packages/${name}/package.json`;
     const pkg = JSON.parse(readFileSync(path, 'utf8'));
     assert.equal(pkg.name, `@kingne/ui-engine-${name}`);
+    if (syncMain && Bun.semver.order(pkg.version, version) > 0) {
+      throw new Error(`Refusing to downgrade ${pkg.name} from ${pkg.version} to ${version}`);
+    }
+    return { path, pkg };
+  });
+  for (const { path, pkg } of manifests) {
     pkg.version = version;
     writeFileSync(path, `${JSON.stringify(pkg, null, 2)}\n`);
   }

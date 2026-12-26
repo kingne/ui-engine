@@ -1739,14 +1739,14 @@ bun run test:registry
 
 ## 发布到 npm
 
-[Publish npm packages](https://github.com/kingne/ui-engine/actions/workflows/publish-npm.yml) 只在推送新版本标签时公开发布。普通的 `main` 推送仍由网站工作流处理。可以先在 Actions 页面选择 **Run workflow**，输入计划发布的标签。这种手动运行只会检查和模拟发布。
+[Publish npm packages](https://github.com/kingne/ui-engine/actions/workflows/publish-npm.yml) 只在推送新版本标签时公开发布。普通的 `main` 推送仍由网站工作流处理。可以先选择 **Run workflow**，输入计划发布的标签进行演练。针对已发布的版本，选择对应的代码版本并勾选 `check_published` 可以额外验证公网下载。手动运行不会发布、提交或部署。
 
-| 新标签 | 四个包的版本 | npm 渠道 |
-| --- | --- | --- |
-| `v1.2.3` | `1.2.3` | `latest` |
-| `v1.2.3-rc.1` | `1.2.3-rc.1` | `next` |
+| 新标签 | 四个包的版本 | npm 渠道 | 公网验证通过后 |
+| --- | --- | --- | --- |
+| `v1.2.3` | `1.2.3` | `latest` | 自动同步到 `main` 并部署官网 |
+| `v1.2.3-rc.1` | `1.2.3-rc.1` | `next` | 保持官网的正式版本 |
 
-确认演练通过后，在要发布的提交上创建标签。下面的命令会触发真实发布，先将示例标签替换为新版本。
+确认演练通过后，在已合入 `main` 的提交上创建标签。下面的命令会触发真实发布，先将示例标签替换为新版本。
 
 ```sh
 git tag v1.2.3
@@ -1755,6 +1755,12 @@ git push origin v1.2.3
 
 [工作流](.github/workflows/publish-npm.yml) 先检查已提交的 Registry，再在临时工作区按标签同步四个包的版本、`CORE_VERSION`、内部依赖和 Registry。测试、类型检查、lint、shadcn 校验、安装及 SSR 测试和 npm 模拟发布全部通过后，发布任务才会按 Core → DOM → React → Registry 的顺序上传同一批压缩包。
 
-- **更新官网版本**时，先确认新版本已能从 npm 和 jsDelivr 安装。工作流不会向 `main` 写入。在本地执行 `bun run release:prepare v1.2.3`，检查版本、锁文件、文档和 `registry.json` 差异后提交到 `main`，即可更新官网固定版本的链接。
-- **重试失败的发布**时，先排除原因，再到原运行记录选择 **Re-run failed jobs**。npm 逐包发布，重试只跳过版本和内容校验值都相同的包。同版本内容冲突或渠道已有更高版本时会停止。需要修改已发布内容时使用新版本。
+### 发布后的版本同步
+
+1. [公网校验](scripts/verify-release.ts)匿名读取 npm 渠道和完整性信息，下载四个压缩包并与已测试的产物逐字节比较。随后从 jsDelivr 下载固定版本的两个索引和全部条目，与 Registry 包内文件比较。遇到同步延迟、网络超时、限流或服务端暂时不可用时，每隔 30 秒重试，等待预算共 15 分钟。内容不一致会立即停止。
+2. 正式版在校验通过后检出最新 `main`，确认分支已包含标签提交，执行 `bun run release:prepare "$RELEASE_TAG" --sync-main`。机器人只提交四个包的版本、`CORE_VERSION`、锁文件、Registry 索引和安装文档。有更高版本时拒绝回退。没有差异时跳过提交和部署。
+3. 机器人推送成功后，显式调度 [Pages 工作流](.github/workflows/pages.yml)部署 `main`。这是因为 [GitHub 的工作流触发规则](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)会阻止内置令牌的普通推送再次启动工作流。同步不创建标签。
+
+- **重试失败的任务**时，在原运行记录选择 **Re-run failed jobs**。公网校验、同步及调度在独立任务中执行，重试这些任务不会重新发包。同步期间若 `main` 有新提交，普通推送会拒绝覆盖，重试时从最新 `main` 重新生成。若官网工作流已启动但部署失败，直接重跑该次官网工作流。
+- **恢复部分发布**时，只跳过版本和内容校验值都相同的包。同版本内容冲突或渠道已有更高版本时会停止。需要修改已发布内容时使用新版本。
 - **发布权限**由四个包各自的 [npm 可信发布](https://docs.npmjs.com/trusted-publishers/) 配置授予，均绑定到 `kingne/ui-engine`、`publish-npm.yml` 和 GitHub 的 `npm` 环境。该环境只允许 `v*.*.*` 标签。只有发布任务拥有 OIDC 写权限，无需长期 npm 令牌。
