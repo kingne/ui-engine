@@ -1739,14 +1739,32 @@ bun run test:registry
 
 ## 发布到 npm
 
-[Publish npm packages](https://github.com/kingne/ui-engine/actions/workflows/publish-npm.yml) 只在推送新版本标签时公开发布。普通的 `main` 推送仍由网站工作流处理。可以先选择 **Run workflow**，输入计划发布的标签进行演练。针对已发布的版本，选择对应的代码版本并勾选 `check_published` 可以额外验证公网下载。手动运行不会发布、提交或部署。
+### 在 GitHub Actions 中选择版本
+
+1. 将准备发布的改动合入 `main`。打开 [Release a new version](https://github.com/kingne/ui-engine/actions/workflows/release-version.yml)，点击 **Run workflow**，选择 `main`。
+2. 在 **Version increment** 中选择 `patch`、`minor` 或 `major`。勾选 **Preview only** 可以只查看计算结果，预览任务只有读取权限。
+3. **取消勾选 Preview only 后运行会真实发布。** 工作流会创建带注释的标签，运行摘要提供链接，可继续查看 [Publish npm packages](https://github.com/kingne/ui-engine/actions/workflows/publish-npm.yml) 的测试、发包、部署和 Release 创建进度。
+
+| 选择 | 递增规则 | 以 `v0.0.4` 为例 |
+| --- | --- | --- |
+| `patch` | 修订号加一 | `v0.0.5` |
+| `minor` | 次版本号加一，修订号归零 | `v0.1.0` |
+| `major` | 主版本号加一，次版本号和修订号归零 | `v1.0.0` |
+
+[版本计算脚本](scripts/release-version.ts) 按版本号选取最高的正式标签，忽略预发布标签。它会检查该标签已合入 `main`、四个包的版本与 npm 的 `latest` 一致、目标版本未被占用。若没有新提交或只有机器人同步版本的提交，会跳过创建和发布。版本任务串行执行，创建标签前再次核对 `main` 的提交号，已有标签不会被覆盖。
+
+由于 [GitHub 对内置令牌的触发限制](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)，创建标签后会显式调度原发布工作流。只有机器人在匹配的标签和提交上发起的调度才能写入。若标签已创建但调度失败，在原版本任务中选择 **Re-run failed jobs**，重试会先查找同一提交和标签的发布记录。发布已经启动后，在对应的发布记录中重试失败任务。
+
+### 手动标签和只读演练
+
+普通 `main` 推送仍只触发网站工作流。在 [Publish npm packages](https://github.com/kingne/ui-engine/actions/workflows/publish-npm.yml) 手动选择 **Run workflow** 并输入标签可以演练完整打包流程，请将 `release_sha` 留空。针对已发布的版本，选择对应代码并勾选 `check_published` 可额外验证公网下载。个人手动演练不会发包、提交、部署或创建 Release。
 
 | 新标签 | 四个包的版本 | npm 渠道 | 公网验证通过后 |
 | --- | --- | --- | --- |
 | `v1.2.3` | `1.2.3` | `latest` | 同步到 `main`，官网部署成功后创建 GitHub Release |
 | `v1.2.3-rc.1` | `1.2.3-rc.1` | `next` | 保持官网的正式版本，跳过 GitHub Release |
 
-确认演练通过后，在已合入 `main` 的提交上创建标签。下面的命令会触发真实发布，先将示例标签替换为新版本。
+需要指定版本或发布预发布版时，也可以直接在已合入 `main` 的提交上推送新标签。下面的命令会触发真实发布，先将示例标签替换为新版本。
 
 ```sh
 git tag v1.2.3
@@ -1763,7 +1781,7 @@ git push origin v1.2.3
 
 ### GitHub Release 与更新日志
 
-官网验证通过后，[发布脚本](scripts/github-release.ts)用最初推送的正式版本标签创建 [GitHub Release](https://github.com/kingne/ui-engine/releases)。它会核对标签仍指向发包提交，并通过 [GitHub CLI](https://cli.github.com/manual/gh_release_create) 的 `--verify-tag` 禁止自动创建标签。普通 `main` 推送、手动演练和预发布版都不会创建 Release。
+官网验证通过后，[发布脚本](scripts/github-release.ts)用本次正式版本的标签创建 [GitHub Release](https://github.com/kingne/ui-engine/releases)。它会核对标签仍指向发包提交，并通过 [GitHub CLI](https://cli.github.com/manual/gh_release_create) 的 `--verify-tag` 要求标签已存在。普通 `main` 推送、手动演练和预发布版都不会创建 Release。
 
 更新日志包含组件文档、本版 npm 和 Registry 链接，以及 GitHub 自动生成的发布说明。脚本从上一个已合入的正式标签开始，补充最多 100 条主线非合并提交的摘要，略过机器人同步版本的提交。首次发布从仓库起点计算。
 

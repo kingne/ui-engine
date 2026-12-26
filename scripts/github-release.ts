@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { env } from 'node:process';
-import { parseReleaseTag } from './prepare-release';
+import { assertReleaseContext, parseReleaseTag } from './prepare-release';
 
 const repository = 'kingne/ui-engine';
 
@@ -74,8 +74,6 @@ export function createGitHubRelease(tag: string, sha: string, options: ReleaseOp
 
 if (import.meta.main) {
   const tag = process.argv[2] ?? '';
-  assert.equal(env.GITHUB_EVENT_NAME, 'push');
-  assert.equal(env.GITHUB_REPOSITORY, repository);
-  assert.equal(env.GITHUB_REF, `refs/tags/${tag}`);
+  assertReleaseContext(tag);
   console.log(createGitHubRelease(tag, env.GITHUB_SHA ?? ''));
 }

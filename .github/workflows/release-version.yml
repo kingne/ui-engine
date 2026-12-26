@@ -1,0 +1,99 @@
+name: Release a new version
+run-name: ${{ inputs.preview && 'Preview' || 'Release' }} ${{ inputs.bump }} on ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version increment
+        type: choice
+        required: true
+        default: patch
+        options: [patch, minor, major]
+      preview:
+        description: Preview only (no tag or publication)
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: ui-engine-version
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Check main, stable tags and npm versions
+    if: github.repository == 'kingne/ui-engine' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - id: plan
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: bun scripts/release-version.ts "$BUMP"
+
+  tag:
+    name: Create ${{ needs.plan.outputs.tag }} on the selected commit
+    needs: plan
+    if: inputs.preview == false && needs.plan.outputs.tag != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create an annotated tag without replacing an existing ref
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          git_api="repos/$GITHUB_REPOSITORY/git"
+          head=$(gh api "$git_api/ref/heads/main" --jq '.object.sha')
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "::error::main has advanced. Start a new run on the current main."
+            exit 1
+          fi
+          object=$(gh api "$git_api/tags" --method POST -f tag="$TAG" -f type=commit \
+            -f object="$GITHUB_SHA" -f message="UI Engine $TAG" --jq '.sha')
+          gh api "$git_api/refs" --method POST -f ref="refs/tags/$TAG" -f sha="$object" --silent
+
+  dispatch:
+    name: Start the existing npm workflow
+    needs: [plan, tag]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch on the tag, or recover the run after a lost response
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          workflow="repos/$GITHUB_REPOSITORY/actions/workflows/publish-npm.yml"
+          run_id=$(gh api "$workflow/runs?head_sha=$GITHUB_SHA&per_page=100" \
+            --jq "first(.workflow_runs[] | select(.display_title == \"Publish $TAG\") | .id)")
+          if [[ -z "$run_id" ]]; then
+            # GITHUB_TOKEN tag creation does not fire the push workflow.
+            run_id=$(gh api "$workflow/dispatches" --method POST -f ref="$TAG" \
+              -f "inputs[tag]=$TAG" -f "inputs[release_sha]=$GITHUB_SHA" \
+              -H 'X-GitHub-Api-Version: 2026-03-10' --jq '.workflow_run_id')
+          fi
+          [[ "$run_id" =~ ^[1-9][0-9]*$ ]]
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run_id"
+          echo "[$TAG · Follow publishing, deployment and GitHub Release]($url)" >> "$GITHUB_STEP_SUMMARY"
+          echo "$url"

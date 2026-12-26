@@ -4,6 +4,15 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 export const packages = ['core', 'dom', 'react', 'registry'] as const;
 
+export function assertReleaseContext(tag: string, env: NodeJS.ProcessEnv = process.env) {
+  assert.equal(env.GITHUB_REPOSITORY, 'kingne/ui-engine');
+  assert.equal(env.GITHUB_REF, `refs/tags/${tag}`);
+  if (env.GITHUB_EVENT_NAME === 'push') return;
+  assert.equal(env.GITHUB_EVENT_NAME, 'workflow_dispatch');
+  assert.equal(env.GITHUB_ACTOR, 'github-actions[bot]');
+  assert(env.GITHUB_SHA && env.RELEASE_SHA === env.GITHUB_SHA, 'Unexpected release commit');
+}
+
 export function parseReleaseTag(tag: string) {
   const match = /^v(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.exec(tag);
   assert(match && tag.length <= 257, 'Expected vX.Y.Z or vX.Y.Z-<prerelease>');

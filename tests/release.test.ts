@@ -1,6 +1,6 @@
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
-import { parseReleaseTag } from '../scripts/prepare-release';
+import { assertReleaseContext, parseReleaseTag } from '../scripts/prepare-release';
 import { needsPublish } from '../scripts/publish-npm';
 
 test('release tags target latest and prereleases only update next', () => {
@@ -24,6 +24,35 @@ const metadata = {
   'dist-tags': { latest: '0.0.2', next: '0.1.0-beta.2' },
   versions: { '0.0.2': { dist: { integrity: 'sha512-same' } } },
 };
+
+test('write commands require a tag push or a bot dispatch bound to the same commit and tag', () => {
+  const tag = 'v1.2.3';
+  const push = {
+    GITHUB_EVENT_NAME: 'push',
+    GITHUB_REPOSITORY: 'kingne/ui-engine',
+    GITHUB_REF: `refs/tags/${tag}`,
+  };
+  const dispatch = {
+    ...push,
+    GITHUB_EVENT_NAME: 'workflow_dispatch',
+    GITHUB_ACTOR: 'github-actions[bot]',
+    GITHUB_SHA: 'abc',
+    RELEASE_SHA: 'abc',
+  };
+  assertReleaseContext(tag, push);
+  assertReleaseContext(tag, dispatch);
+  for (const change of [
+    { GITHUB_ACTOR: 'human' },
+    { GITHUB_EVENT_NAME: 'pull_request' },
+    { GITHUB_REPOSITORY: 'fork/ui-engine' },
+    { GITHUB_REF: 'refs/heads/main' },
+    { GITHUB_REF: 'refs/tags/v1.2.4' },
+    { RELEASE_SHA: 'def' },
+    { RELEASE_SHA: '' },
+  ]) {
+    assert.throws(() => assertReleaseContext(tag, { ...dispatch, ...change }));
+  }
+});
 
 test('only missing versions are published when resuming an interrupted release', () => {
   assert.equal(needsPublish('core', 'v0.0.2', 'sha512-same', metadata), false);

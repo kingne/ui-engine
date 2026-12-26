@@ -1,5 +1,5 @@
 name: Publish npm packages
-run-name: ${{ github.event_name == 'push' && 'Publish' || 'Dry run' }} ${{ inputs.tag || github.ref_name }}
+run-name: ${{ (github.event_name == 'push' || (github.actor == 'github-actions[bot]' && inputs.release_sha)) && 'Publish' || 'Dry run' }} ${{ inputs.tag || github.ref_name }}
 
 on:
   push:
@@ -14,16 +14,21 @@ on:
         description: 'Also check downloads for an already published version (read-only)'
         type: boolean
         default: false
+      release_sha:
+        description: 'Reserved for the version workflow. Leave blank for dry runs.'
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: npm-${{ github.event_name }}
+  group: npm-${{ (github.event_name == 'push' || (github.actor == 'github-actions[bot]' && inputs.release_sha)) && 'push' || 'dry-run' }}
   cancel-in-progress: false
 
 env:
   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  RELEASE_SHA: ${{ inputs.release_sha }}
 
 jobs:
   verify:
@@ -71,7 +76,11 @@ jobs:
   publish:
     name: Publish Core, DOM, React and Registry
     needs: verify
-    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'kingne/ui-engine'
+    if: >-
+      github.repository == 'kingne/ui-engine' && github.ref_type == 'tag' &&
+      (github.event_name == 'push' ||
+       (github.event_name == 'workflow_dispatch' && github.actor == 'github-actions[bot]' &&
+        inputs.tag == github.ref_name && inputs.release_sha == github.sha && !inputs.check_published))
     environment: npm
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -120,8 +129,8 @@ jobs:
 
   sync:
     name: Sync stable versions to main
-    needs: availability
-    if: github.event_name == 'push' && github.ref_type == 'tag' && !contains(github.ref_name, '-')
+    needs: [publish, availability]
+    if: needs.publish.result == 'success' && !contains(github.ref_name, '-')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

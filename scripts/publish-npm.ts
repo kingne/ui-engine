@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { env } from 'node:process';
-import { packages, parseReleaseTag } from './prepare-release';
+import { assertReleaseContext, packages, parseReleaseTag } from './prepare-release';
 
 const registry = 'https://registry.npmjs.org/';
 
@@ -34,11 +33,7 @@ if (import.meta.main) {
   const [, , mode, tag = ''] = process.argv;
   assert(mode === '--dry-run' || mode === '--publish');
   const { version, channel } = parseReleaseTag(tag);
-  if (mode === '--publish') {
-    assert.equal(env.GITHUB_EVENT_NAME, 'push');
-    assert.equal(env.GITHUB_REPOSITORY, 'kingne/ui-engine');
-    assert.equal(env.GITHUB_REF, `refs/tags/${tag}`);
-  }
+  if (mode === '--publish') assertReleaseContext(tag);
 
   // Check all four archives and npm versions before the first write.
   const pending = [];

@@ -18,11 +18,20 @@ const { jobs } = Bun.YAML.parse(readFileSync('.github/workflows/publish-npm.yml'
 };
 
 test('only a verified stable tag and a successful Pages run can reach GitHub Release', () => {
+  assert.equal(jobs.publish.needs, 'verify');
+  const publish = jobs.publish.if ?? '';
+  assert.match(publish, /github.repository == 'kingne\/ui-engine'/);
+  assert.match(publish, /github.ref_type == 'tag'/);
+  assert.match(publish, /github.event_name == 'push'/);
+  assert.match(publish, /github.event_name == 'workflow_dispatch'/);
+  assert.match(publish, /github.actor == 'github-actions\[bot\]'/);
+  assert.match(publish, /inputs.tag == github.ref_name/);
+  assert.match(publish, /inputs.release_sha == github.sha/);
+  assert.match(publish, /!inputs.check_published/);
   assert.deepEqual(jobs.availability.needs, ['verify', 'publish']);
   assert.match(jobs.availability.if ?? '', /needs.publish.result == 'success'/);
-  assert.equal(jobs.sync.needs, 'availability');
-  assert.match(jobs.sync.if ?? '', /github.event_name == 'push'/);
-  assert.match(jobs.sync.if ?? '', /github.ref_type == 'tag'/);
+  assert.deepEqual(jobs.sync.needs, ['publish', 'availability']);
+  assert.match(jobs.sync.if ?? '', /needs.publish.result == 'success'/);
   assert.match(jobs.sync.if ?? '', /!contains\(github.ref_name, '-'\)/);
   assert.deepEqual(jobs.sync.permissions, { contents: 'write' });
   assert.match(jobs.sync.outputs?.sha ?? '', /steps\.revision\.outputs\.sha/);
