@@ -14,7 +14,8 @@
 
 1. 按锁文件安装依赖，运行测试、类型检查和 lint。重新生成根目录 `registry.json` 并检查 Git 差异，用 shadcn CLI 校验文件引用，再验证各个安装项、示例、npm 包和 SSR。索引过期时，本地运行 `bun run registry:sync`，将更新的索引和源码一起提交。
 2. 检查通过后构建官网。将站点的 `registry.json` 和 `r/` 与已经验证的 Registry 逐文件比较。只上传 `apps/playground/dist/`，不发布 npm 包。
-3. 独立的部署任务将构建产物发布到 [GitHub Pages](https://kingne.github.io/ui-engine/)，然后检查[线上提交号](https://kingne.github.io/ui-engine/revision.txt)、首页、Registry 索引和 Button 安装文件。部署前任何一步失败都会保留上一次发布。
+3. 独立的部署任务将构建产物发布到 [GitHub Pages](https://kingne.github.io/ui-engine/)。原官网通过 Sites 从这个固定地址读取公开文件，保留现有页面和安装链接。无需手动上传静态快照。
+4. 发布后检查两个地址的提交号、首页、Registry 索引和 Button 安装文件。[Pages 版本](https://kingne.github.io/ui-engine/revision.txt)和[官网版本](https://ui-engine.kingoldluck.chatgpt.site/revision.txt)应和工作流的提交号一致。部署前的检查失败会阻止发布。上线检查失败时，先核对两个地址和部署记录，必要时在 `main` 回退有问题的改动并推送。
 
 仓库的 **Settings → Pages → Source** 选择 **GitHub Actions**。只有部署任务有 Pages 和 OIDC 写权限，无需配置个人访问令牌。在已初始化 shadcn 的独立项目中可以验证安装。
 

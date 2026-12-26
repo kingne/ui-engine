@@ -208,7 +208,7 @@ function AvatarExamples() {
       <Avatar
         alt="UI Engine"
         fallback="UI"
-        src={image ? '/mark.svg' : undefined}
+        src={image ? './mark.svg' : undefined}
         imageClassName="p-2"
       />
       <Avatar alt="林安" />

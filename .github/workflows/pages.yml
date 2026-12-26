@@ -75,16 +75,23 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       - name: Verify live revision, homepage and registry
+        shell: bash
         env:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          site="${SITE_URL%/}"
-          for attempt in {1..12}; do
-            revision=$(curl -fsS --max-time 10 "$site/revision.txt?v=$GITHUB_SHA" || true)
-            if [[ "$revision" == "$GITHUB_SHA" ]]; then break; fi
-            sleep 5
+          sites=("${SITE_URL%/}")
+          if [[ "$GITHUB_REPOSITORY" == "kingne/ui-engine" ]]; then
+            sites+=("https://ui-engine.kingoldluck.chatgpt.site")
+          fi
+          for site in "${sites[@]}"; do
+            echo "Checking $site"
+            for attempt in {1..12}; do
+              revision=$(curl -fsS --max-time 10 "$site/revision.txt?v=$GITHUB_SHA" || true)
+              if [[ "$revision" == "$GITHUB_SHA" ]]; then break; fi
+              sleep 5
+            done
+            test "$revision" = "$GITHUB_SHA"
+            curl -fsS --retry 3 "$site/?v=$GITHUB_SHA" | grep 'id="root"'
+            curl -fsS --retry 3 "$site/r/registry.json?v=$GITHUB_SHA" | jq -e 'any(.items[]; .name == "button")'
+            curl -fsS --retry 3 "$site/r/button.json?v=$GITHUB_SHA" | jq -e '.name == "button" and (.files | length > 0)'
           done
-          test "$revision" = "$GITHUB_SHA"
-          curl -fsS --retry 3 "$site/" | grep 'id="root"'
-          curl -fsS --retry 3 "$site/r/registry.json" | jq -e 'any(.items[]; .name == "button")'
-          curl -fsS --retry 3 "$site/r/button.json" | jq -e '.name == "button" and (.files | length > 0)'
