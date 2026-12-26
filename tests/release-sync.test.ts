@@ -1,32 +1,104 @@
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 interface Job {
   needs: string | string[];
-  if: string;
+  if?: string;
   permissions?: Record<string, string>;
-  steps: { id?: string; run?: string; if?: string }[];
+  outputs?: Record<string, string>;
+  steps: { id?: string; run?: string; if?: string; env?: Record<string, string> }[];
 }
 
 const { jobs } = Bun.YAML.parse(readFileSync('.github/workflows/publish-npm.yml', 'utf8')) as {
-  jobs: { publish: Job; availability: Job; sync: Job; deploy: Job };
+  jobs: { publish: Job; availability: Job; sync: Job; deploy: Job; release: Job };
 };
 
-test('only verified tag pushes can write main, and only changed commits dispatch Pages', () => {
+test('only a verified stable tag and a successful Pages run can reach GitHub Release', () => {
   assert.deepEqual(jobs.availability.needs, ['verify', 'publish']);
-  assert.match(jobs.availability.if, /needs.publish.result == 'success'/);
+  assert.match(jobs.availability.if ?? '', /needs.publish.result == 'success'/);
   assert.equal(jobs.sync.needs, 'availability');
-  assert.match(jobs.sync.if, /github.event_name == 'push'/);
-  assert.match(jobs.sync.if, /github.ref_type == 'tag'/);
+  assert.match(jobs.sync.if ?? '', /github.event_name == 'push'/);
+  assert.match(jobs.sync.if ?? '', /github.ref_type == 'tag'/);
+  assert.match(jobs.sync.if ?? '', /!contains\(github.ref_name, '-'\)/);
   assert.deepEqual(jobs.sync.permissions, { contents: 'write' });
+  assert.match(jobs.sync.outputs?.sha ?? '', /steps\.revision\.outputs\.sha/);
   assert.equal(jobs.deploy.needs, 'sync');
-  assert.equal(jobs.deploy.if, "needs.sync.outputs.changed == 'true'");
+  assert.equal(jobs.deploy.if, undefined);
+  assert.match(jobs.deploy.steps[0]?.env?.SYNC_SHA ?? '', /needs\.sync\.outputs\.sha/);
+  assert.match(jobs.deploy.steps[0]?.env?.CHANGED ?? '', /needs\.sync\.outputs\.changed/);
   assert.deepEqual(jobs.deploy.permissions, { actions: 'write' });
-  assert.match(jobs.deploy.steps[0]?.run ?? '', /gh workflow run pages\.yml .*--ref main/);
+  assert.equal(jobs.release.needs, 'deploy');
+  assert.equal(jobs.release.if, undefined);
+  assert.deepEqual(jobs.release.permissions, { contents: 'write' });
+  assert.equal(jobs.release.steps.at(-1)?.run, 'bun scripts/github-release.ts "$RELEASE_TAG"');
+});
+
+// Exercise the workflow shell without a GitHub token, network requests or real sleeps.
+function pages(changed: boolean, result: string, id = '42') {
+  const step = jobs.deploy.steps[0]?.run;
+  assert(step);
+  const mock = `
+    gh() {
+      case "$2" in
+        repos/kingne/ui-engine/actions/workflows/pages.yml/dispatches)
+          [[ "$CHANGED" == true && "$*" == *"POST"* && "$*" == *"ref=main"* ]] || exit 2
+          echo "$RUN_ID" ;;
+        "repos/kingne/ui-engine/actions/workflows/pages.yml/runs?branch=main&head_sha=abc&per_page=1")
+          [[ -z "$CHANGED" ]] || exit 3
+          echo "$RUN_ID" ;;
+        repos/kingne/ui-engine/actions/runs/42)
+          echo "$STATE" ;;
+        *) exit 4 ;;
+      esac
+    }
+    STATE="main abc in_progress"
+    sleep() {
+      [[ "$STATE" != "$RESULT" ]] || exit 5
+      STATE="$RESULT"
+      echo "waiting"
+    }
+  `;
+  return spawnSync('bash', ['-eo', 'pipefail', '-c', mock + step], {
+    encoding: 'utf8',
+    timeout: 3000,
+    env: {
+      GITHUB_REPOSITORY: 'kingne/ui-engine',
+      GITHUB_SERVER_URL: 'https://github.com',
+      CHANGED: changed ? 'true' : '',
+      SYNC_SHA: 'abc',
+      RUN_ID: id,
+      RESULT: result,
+    },
+  });
+}
+
+test('Pages waits for the dispatched run and reuses the exact deployment on a full retry', () => {
+  for (const changed of [true, false]) {
+    const run = pages(changed, 'main abc completed success');
+    assert.equal(run.status, 0, run.stderr);
+    assert.match(run.stdout, /runs\/42\nwaiting\nPages result: success/);
+  }
+});
+
+test('Pages rejects unknown runs, unrelated commits and unsuccessful deployments', () => {
+  for (const run of [pages(true, '', 'null'), pages(false, '', '')]) {
+    assert.equal(run.status, 1);
+    assert.match(run.stdout, /No Pages run/);
+  }
+  for (const revision of ['main def', 'other abc']) {
+    const run = pages(true, `${revision} completed success`);
+    assert.equal(run.status, 1);
+    assert.match(run.stdout, /expected main at abc/);
+  }
+  for (const conclusion of ['failure', 'cancelled', 'timed_out', 'skipped']) {
+    const run = pages(true, `main abc completed ${conclusion}`);
+    assert.equal(run.status, 1);
+    assert.match(run.stdout, new RegExp(`Pages result: ${conclusion}`));
+  }
 });
 
 test('the workflow syncs once on top of main, refuses downgrades and cannot overwrite a concurrent push', () => {
@@ -39,7 +111,8 @@ test('the workflow syncs once on top of main, refuses downgrades and cannot over
     execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim();
   const prepare = jobs.sync.steps.find((step) => step.id === 'prepare')?.run;
   const push = jobs.sync.steps.find((step) => step.id === 'push')?.run;
-  assert(prepare && push);
+  const revision = jobs.sync.steps.find((step) => step.id === 'revision')?.run;
+  assert(prepare && push && revision);
   try {
     // Run the actual release scripts and workflow shell in an isolated local checkout.
     for (const path of [
@@ -110,7 +183,11 @@ test('the workflow syncs once on top of main, refuses downgrades and cannot over
       ),
     );
     run(push, tag);
+    run(revision, tag);
+    assert.equal(readFileSync(output, 'utf8').trim(), `changed=true\nsha=${release}`);
     assert.equal(sync(tag), '');
+    run(revision, tag);
+    assert.equal(readFileSync(output, 'utf8').trim(), `sha=${release}`);
     assert.equal(git('rev-parse', 'HEAD'), release);
     assert.throws(() => sync('v0.0.0'), /Refusing to downgrade/);
     assert.throws(() => sync(`v${major + 1}.0.0-rc.1`), /Only stable releases/);

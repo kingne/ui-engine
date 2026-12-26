@@ -128,6 +128,7 @@ jobs:
       contents: write
     outputs:
       changed: ${{ steps.prepare.outputs.changed }}
+      sha: ${{ steps.revision.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -164,18 +165,72 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: git -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main
+      - name: Record the synchronized main commit
+        id: revision
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   deploy:
-    name: Trigger the existing Pages workflow
+    name: Verify the Pages deployment for this release
     needs: sync
-    if: needs.sync.outputs.changed == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 40
     permissions:
       actions: write
     steps:
-      # Push events from GITHUB_TOKEN do not start the normal main workflow.
-      - name: Dispatch Pages on main
+      - name: Wait for the exact main revision to pass the live site checks
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+          SYNC_SHA: ${{ needs.sync.outputs.sha }}
+          CHANGED: ${{ needs.sync.outputs.changed }}
+        run: |
+          pages="repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml"
+          if [[ "$CHANGED" == true ]]; then
+            # A GITHUB_TOKEN push does not trigger the normal main workflow.
+            run_id=$(gh api "$pages/dispatches" --method POST -f ref=main \
+              -H 'X-GitHub-Api-Version: 2026-03-10' --jq '.workflow_run_id')
+          else
+            # A full retry can reuse the deployment without dispatching another one.
+            run_id=$(gh api "$pages/runs?branch=main&head_sha=$SYNC_SHA&per_page=1" \
+              --jq '.workflow_runs[0].id')
+          fi
+          [[ "$run_id" =~ ^[1-9][0-9]*$ ]] || {
+            echo "::error::No Pages run found for $SYNC_SHA"
+            exit 1
+          }
+          echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run_id"
+          while true; do
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" \
+              --jq '[.head_branch, .head_sha, .status, .conclusion] | @tsv')
+            read -r branch sha status conclusion <<< "$run"
+            if [[ "$branch" != main || "$sha" != "$SYNC_SHA" ]]; then
+              echo "::error::Pages used $branch at $sha, expected main at $SYNC_SHA"
+              exit 1
+            fi
+            if [[ "$status" == completed ]]; then
+              echo "Pages result: $conclusion"
+              test "$conclusion" = success
+              break
+            fi
+            sleep 15
+          done
+
+  release:
+    name: Create GitHub Release
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Generate release notes for the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun scripts/github-release.ts "$RELEASE_TAG"

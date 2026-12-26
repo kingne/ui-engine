@@ -1743,8 +1743,8 @@ bun run test:registry
 
 | 新标签 | 四个包的版本 | npm 渠道 | 公网验证通过后 |
 | --- | --- | --- | --- |
-| `v1.2.3` | `1.2.3` | `latest` | 自动同步到 `main` 并部署官网 |
-| `v1.2.3-rc.1` | `1.2.3-rc.1` | `next` | 保持官网的正式版本 |
+| `v1.2.3` | `1.2.3` | `latest` | 同步到 `main`，官网部署成功后创建 GitHub Release |
+| `v1.2.3-rc.1` | `1.2.3-rc.1` | `next` | 保持官网的正式版本，跳过 GitHub Release |
 
 确认演练通过后，在已合入 `main` 的提交上创建标签。下面的命令会触发真实发布，先将示例标签替换为新版本。
 
@@ -1758,9 +1758,16 @@ git push origin v1.2.3
 ### 发布后的版本同步
 
 1. [公网校验](scripts/verify-release.ts)匿名读取 npm 渠道和完整性信息，下载四个压缩包并与已测试的产物逐字节比较。随后从 jsDelivr 下载固定版本的两个索引和全部条目，与 Registry 包内文件比较。遇到同步延迟、网络超时、限流或服务端暂时不可用时，每隔 30 秒重试，等待预算共 15 分钟。内容不一致会立即停止。
-2. 正式版在校验通过后检出最新 `main`，确认分支已包含标签提交，执行 `bun run release:prepare "$RELEASE_TAG" --sync-main`。机器人只提交四个包的版本、`CORE_VERSION`、锁文件、Registry 索引和安装文档。有更高版本时拒绝回退。没有差异时跳过提交和部署。
-3. 机器人推送成功后，显式调度 [Pages 工作流](.github/workflows/pages.yml)部署 `main`。这是因为 [GitHub 的工作流触发规则](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)会阻止内置令牌的普通推送再次启动工作流。同步不创建标签。
+2. 正式版在校验通过后检出最新 `main`，确认分支已包含标签提交，执行 `bun run release:prepare "$RELEASE_TAG" --sync-main`。机器人只提交四个包的版本、`CORE_VERSION`、锁文件、Registry 索引和安装文档。有更高版本时拒绝回退。
+3. 机器人推送成功后，显式调度 [Pages 工作流](.github/workflows/pages.yml)部署 `main`。这是因为 [GitHub 的工作流触发规则](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)会阻止内置令牌的普通推送再次启动工作流。发布任务跟踪[调度返回的运行编号](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)，核对分支和同步提交，等待构建、部署和两个公网入口的线上检查全部成功。若版本文件已同步，直接检查该提交最近的 Pages 运行，跳过再次提交和部署。
 
-- **重试失败的任务**时，在原运行记录选择 **Re-run failed jobs**。公网校验、同步及调度在独立任务中执行，重试这些任务不会重新发包。同步期间若 `main` 有新提交，普通推送会拒绝覆盖，重试时从最新 `main` 重新生成。若官网工作流已启动但部署失败，直接重跑该次官网工作流。
+### GitHub Release 与更新日志
+
+官网验证通过后，[发布脚本](scripts/github-release.ts)用最初推送的正式版本标签创建 [GitHub Release](https://github.com/kingne/ui-engine/releases)。它会核对标签仍指向发包提交，并通过 [GitHub CLI](https://cli.github.com/manual/gh_release_create) 的 `--verify-tag` 禁止自动创建标签。普通 `main` 推送、手动演练和预发布版都不会创建 Release。
+
+更新日志包含组件文档、本版 npm 和 Registry 链接，以及 GitHub 自动生成的发布说明。脚本从上一个已合入的正式标签开始，补充最多 100 条主线非合并提交的摘要，略过机器人同步版本的提交。首次发布从仓库起点计算。
+
+- **避免重复创建**时，按标签检查所有分页中的 Release 和草稿，保留已有内容。查询失败会中止。若创建时发生并发冲突，只有再次查到同一标签的 Release 才视为成功。
+- **重试失败的任务**时，在原发布记录选择 **Re-run failed jobs**。公网校验、同步、部署及 Release 创建在独立任务中执行，重试后续任务不会重新发包。若同步期间 `main` 有新提交，普通推送会拒绝覆盖，重试时从最新 `main` 重新生成。若复用的 Pages 记录缺失或失败，先为对应的 `main` 提交运行或重试 Pages，再重试发布中的失败任务。
 - **恢复部分发布**时，只跳过版本和内容校验值都相同的包。同版本内容冲突或渠道已有更高版本时会停止。需要修改已发布内容时使用新版本。
 - **发布权限**由四个包各自的 [npm 可信发布](https://docs.npmjs.com/trusted-publishers/) 配置授予，均绑定到 `kingne/ui-engine`、`publish-npm.yml` 和 GitHub 的 `npm` 环境。该环境只允许 `v*.*.*` 标签。只有发布任务拥有 OIDC 写权限，无需长期 npm 令牌。
