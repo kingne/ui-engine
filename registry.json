@@ -1,0 +1,2231 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "ui-engine",
+  "homepage": "https://ui-engine.kingoldluck.chatgpt.site/",
+  "items": [
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button 按钮",
+      "description": "提交表单、执行操作，或在提交期间锁定按钮。默认类型为 button。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/button.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge 徽标",
+      "description": "通过简短的文字标注分类、数量或状态。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/badge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/badge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar 头像",
+      "description": "展示用户头像。图片缺失或加载失败时显示备用内容。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/avatar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/avatar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card 卡片",
+      "description": "自由组合标题、正文和操作栏，展示一组相关内容。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/card.tsx"
+        },
+        {
+          "path": "registry/ui/button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/button.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator 分隔线",
+      "description": "用水平或垂直分隔线划分内容。垂直分隔线跟随父级高度。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/separator.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/separator.tsx"
+        }
+      ]
+    },
+    {
+      "name": "toggle",
+      "type": "registry:ui",
+      "title": "Toggle 切换按钮",
+      "description": "切换单个操作的按下状态。支持受控、非受控和纯 Hook 用法。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/toggle.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/toggle.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "ButtonGroup 按钮组",
+      "description": "用原生 fieldset 连接一组按钮。支持横向、纵向布局与整组禁用，按钮各自保留原有操作。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/button-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/button-group.tsx"
+        },
+        {
+          "path": "registry/ui/toggle.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/toggle.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd 键盘快捷键",
+      "description": "用 kbd 元素表示按键，KbdGroup 组合多个键帽。键盘事件由对应的操作入口负责。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/kbd.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/kbd.tsx"
+        }
+      ]
+    },
+    {
+      "name": "typography",
+      "type": "registry:ui",
+      "title": "Typography 排版",
+      "description": "为语义化标题、段落、行内代码、列表和引用添加统一排版。将内容直接放在容器中。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/typography.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/typography.tsx"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "ToggleGroup 切换按钮组",
+      "description": "默认单选，再次点击取消选择。传入 type=\"multiple\" 可多选。方向键移动焦点并跳过禁用项，空格切换。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/toggle-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/toggle-group.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "form-field",
+      "type": "registry:ui",
+      "title": "FormField 表单字段",
+      "description": "把标签、说明、必填标记与错误消息显式关联到一个输入框。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/form-field.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/form-field.tsx"
+        },
+        {
+          "path": "registry/ui/text-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/text-input.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch 开关",
+      "description": "开关可通过空格切换，并参与原生表单的提交和重置。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/switch.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/switch.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox 复选框",
+      "description": "在未选、选中和半选之间切换。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/checkbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/checkbox.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "checkbox-group",
+      "type": "registry:ui",
+      "title": "CheckboxGroup 复选框组",
+      "description": "组合多项选择与全选，并从选中项推导半选状态。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/checkbox-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/checkbox-group.tsx"
+        },
+        {
+          "path": "registry/ui/checkbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/checkbox.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "RadioGroup 单选组",
+      "description": "用方向键在可用选项之间移动，每次选择一个值。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/radio-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/radio-group.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "SegmentedControl 分段选择",
+      "description": "从一组互斥选项中选择一项。方向键跳过禁用项，可直接用于原生表单。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/segmented-control.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/segmented-control.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating 评分",
+      "description": "用键盘或鼠标选择整数评分。默认 5 星，支持 1 至 10 个选项，空值使用 null。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/rating.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/rating.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider 滑块",
+      "description": "拖动滑块或使用键盘调整数值，支持步长和范围限制。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/slider.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/slider.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "text-input",
+      "type": "registry:ui",
+      "title": "TextInput 文本框",
+      "description": "输入一行文字。支持中文输入法、清空操作和原生校验。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/text-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/text-input.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea 多行文本",
+      "description": "编辑多行文本，支持换行、字数限制和清空。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/textarea.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/textarea.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "number-input",
+      "type": "registry:ui",
+      "title": "NumberInput 数字输入",
+      "description": "输入数值，用 null 表示空值，保留未通过范围校验的编辑内容。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/number-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/number-input.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "password-input",
+      "type": "registry:ui",
+      "title": "PasswordInput 密码输入",
+      "description": "显示或隐藏密码，同时保留编辑位置和选区。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/password-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/password-input.tsx"
+        },
+        {
+          "path": "registry/ui/text-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/text-input.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "otp-input",
+      "type": "registry:ui",
+      "title": "OtpInput 验证码",
+      "description": "支持全角数字、粘贴和选区替换，保留前导零。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/otp-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/otp-input.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "file-input",
+      "type": "registry:ui",
+      "title": "FileInput 文件选择",
+      "description": "通过原生文件框选择、清空和提交附件。支持多选和文件类型提示。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/file-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/file-input.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select 选择器",
+      "description": "使用键盘或鼠标从列表中选择一项。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/select.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/select.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox 可搜索选择器",
+      "description": "输入关键词过滤列表，支持中文输入法和键盘导航。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/combobox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/combobox.tsx"
+        },
+        {
+          "path": "registry/ui/select.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/select.tsx"
+        },
+        {
+          "path": "registry/ui/text-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/text-input.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "multi-select",
+      "type": "registry:ui",
+      "title": "MultiSelect 多选选择器",
+      "description": "在浮层中搜索和勾选多项内容。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/multi-select.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/multi-select.tsx"
+        },
+        {
+          "path": "registry/ui/checkbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/checkbox.tsx"
+        },
+        {
+          "path": "registry/ui/select.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/select.tsx"
+        },
+        {
+          "path": "registry/ui/text-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/text-input.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "tree-select",
+      "type": "registry:ui",
+      "title": "TreeSelect 树形选择器",
+      "description": "在下拉树中搜索并选择节点。支持单选、多选和父子联动，筛选时保留已有选择。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/tree-select.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/tree-select.tsx"
+        },
+        {
+          "path": "registry/ui/select.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/select.tsx"
+        },
+        {
+          "path": "registry/ui/text-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/text-input.tsx"
+        },
+        {
+          "path": "registry/ui/tree.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/tree.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "cascader",
+      "type": "registry:ui",
+      "title": "Cascader 级联选择器",
+      "description": "逐列浏览层级数据，选中末级选项后返回完整路径。支持路径搜索和跨分支多选。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/cascader.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/cascader.tsx"
+        },
+        {
+          "path": "registry/ui/select.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/select.tsx"
+        },
+        {
+          "path": "registry/ui/text-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/text-input.tsx"
+        },
+        {
+          "path": "registry/ui/tree.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/tree.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "transfer",
+      "type": "registry:ui",
+      "title": "Transfer 穿梭框",
+      "description": "在两份列表间批量移动项目。两侧可独立搜索，全选和移动只影响当前筛选结果中的可用项。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/transfer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/transfer.tsx"
+        },
+        {
+          "path": "registry/ui/checkbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/checkbox.tsx"
+        },
+        {
+          "path": "registry/ui/text-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/text-input.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "tags-input",
+      "type": "registry:ui",
+      "title": "TagsInput 标签输入",
+      "description": "用回车或逗号确认草稿，支持批量粘贴、去重和删除。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/tags-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/tags-input.tsx"
+        },
+        {
+          "path": "registry/ui/text-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/text-input.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "InputGroup 输入框组",
+      "description": "将前后缀与输入框放在同一个边框内。输入框单独设置可访问名称，禁用 fieldset 时所有内置控件都会禁用。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/input-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/input-group.tsx"
+        },
+        {
+          "path": "registry/ui/text-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/text-input.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label 表单标签",
+      "description": "用 htmlFor 关联控件，也可以直接包裹控件。标签的 required 仅显示星号，原生校验需在控件上设置 required。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/label.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/label.tsx"
+        },
+        {
+          "path": "registry/ui/checkbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/checkbox.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "native-select",
+      "type": "registry:ui",
+      "title": "NativeSelect 原生选择框",
+      "description": "保留系统选项界面、键盘导航和表单校验。通过 value 与 onChange 受控，或传入 defaultValue 设置初值。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/native-select.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/native-select.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "ColorPicker 颜色选择器",
+      "description": "打开系统取色面板，按 #rrggbb 格式读取颜色。可使用 name 和 form 关联原生表单，支持提交和重置。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/color-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/color-picker.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "date-input",
+      "type": "registry:ui",
+      "title": "DateInput 日期输入",
+      "description": "使用浏览器原生日期控件，提交 YYYY-MM-DD 格式的字符串。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/date-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/date-input.tsx"
+        },
+        {
+          "path": "registry/ui/text-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/text-input.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "time-input",
+      "type": "registry:ui",
+      "title": "TimeInput 时间输入",
+      "description": "输入本地时刻，按秒设置步进。支持跨午夜的时间范围、原生校验和表单重置。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/time-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/time-input.tsx"
+        },
+        {
+          "path": "registry/ui/text-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/text-input.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "TimePicker 时间选择器",
+      "description": "分列选择小时、分钟和秒，确认后生效。支持自定义步进、跨午夜范围和禁用时段。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/time-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/time-picker.tsx"
+        },
+        {
+          "path": "registry/ui/date-picker-styles.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/date-picker-styles.ts"
+        },
+        {
+          "path": "registry/ui/time-picker-styles.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/time-picker-styles.ts"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "time-range-picker",
+      "type": "registry:ui",
+      "title": "TimeRangePicker 时间范围选择器",
+      "description": "选择起止时间，结束早于开始时自动标记次日。可按秒设置步进，范围内不能包含禁用时间。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/time-range-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/time-range-picker.tsx"
+        },
+        {
+          "path": "registry/ui/date-picker-styles.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/date-picker-styles.ts"
+        },
+        {
+          "path": "registry/ui/time-picker-styles.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/time-picker-styles.ts"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar 日历",
+      "description": "方向键移动焦点，PageUp 和 PageDown 翻月。按住 Shift 可翻年，回车确认。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/calendar.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "DatePicker 日期选择器",
+      "description": "在浮层中选择日期。按 Esc 取消并返回触发按钮，表单提交日期字符串。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/date-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/date-picker.tsx"
+        },
+        {
+          "path": "registry/ui/calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/calendar.tsx"
+        },
+        {
+          "path": "registry/ui/date-picker-styles.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/date-picker-styles.ts"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "date-time-picker",
+      "type": "registry:ui",
+      "title": "DateTimePicker 日期时间选择器",
+      "description": "先选日期，再调整时分秒。支持限定每日时段，也能单独禁用某天的预约时间。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/date-time-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/date-time-picker.tsx"
+        },
+        {
+          "path": "registry/ui/calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/calendar.tsx"
+        },
+        {
+          "path": "registry/ui/date-picker-styles.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/date-picker-styles.ts"
+        },
+        {
+          "path": "registry/ui/time-picker-styles.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/time-picker-styles.ts"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "date-range-picker",
+      "type": "registry:ui",
+      "title": "DateRangePicker 日期范围选择器",
+      "description": "选择起止日期或使用快捷范围。先选结束日也能自动排序，两次选择同一天可指定单日。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/date-range-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/date-range-picker.tsx"
+        },
+        {
+          "path": "registry/ui/calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/calendar.tsx"
+        },
+        {
+          "path": "registry/ui/date-picker-styles.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/date-picker-styles.ts"
+        },
+        {
+          "path": "registry/ui/date-range-styles.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/date-range-styles.ts"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "date-time-range-picker",
+      "type": "registry:ui",
+      "title": "DateTimeRangePicker 日期时间范围选择器",
+      "description": "分别选择起止日期和时间。跨夜时选次日作为结束日期，整个范围都要避开禁用日期和时间。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/date-time-range-picker.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/date-time-range-picker.tsx"
+        },
+        {
+          "path": "registry/ui/calendar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/calendar.tsx"
+        },
+        {
+          "path": "registry/ui/date-picker-styles.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/date-picker-styles.ts"
+        },
+        {
+          "path": "registry/ui/date-range-styles.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/date-range-styles.ts"
+        },
+        {
+          "path": "registry/ui/time-picker-styles.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/time-picker-styles.ts"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb 面包屑",
+      "description": "展示页面层级，末项标识当前位置。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/breadcrumb.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/breadcrumb.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs 标签页",
+      "description": "在面板间切换，支持纵向布局、手动激活和可选的动画指示器。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/tabs.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/tabs.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "steps",
+      "type": "registry:ui",
+      "title": "Steps 步骤条",
+      "description": "按顺序展示已完成、当前及后续步骤。应用决定什么时候进入下一步。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/steps.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/steps.tsx"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible 折叠区",
+      "description": "独立展开或收起一块内容。收起时保留内部状态，支持外部控制和自由组合。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/collapsible.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/collapsible.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion 折叠面板",
+      "description": "展开或收起相关内容，支持独立部件和多项展开。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/accordion.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/accordion.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination 分页",
+      "description": "按页浏览数据，支持首尾边界和省略页。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/pagination.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/pagination.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree 树形控件",
+      "description": "用方向键浏览多层目录，单选一个节点，或批量勾选权限并显示父节点的半选状态。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/tree.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/tree.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table 表格",
+      "description": "用列定义渲染数据，按需组合排序、筛选和分页。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/table.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/table.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "row-selection",
+      "type": "registry:hook",
+      "title": "RowSelection 行选择",
+      "description": "选择当前页或单独一行，翻页后保留其他页面的选择。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/row-selection.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/row-selection.ts"
+        },
+        {
+          "path": "registry/ui/checkbox-group.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/checkbox-group.tsx"
+        },
+        {
+          "path": "registry/ui/checkbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/checkbox.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel 轮播",
+      "description": "用前后按钮或左右键切换幻灯片，Home 和 End 跳到首尾。索引从 0 开始，设置 loop={false} 可关闭循环。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/carousel.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/carousel.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "descriptions",
+      "type": "registry:ui",
+      "title": "Descriptions 描述列表",
+      "description": "用定义列表展示成组的属性和值。支持一至三列，小屏上自动收成一列。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/descriptions.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/descriptions.tsx"
+        }
+      ]
+    },
+    {
+      "name": "statistic",
+      "type": "registry:ui",
+      "title": "Statistic 统计数值",
+      "description": "为数值设置本地化千分位、小数位数、前缀和单位。字符串按原样显示。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/statistic.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/statistic.tsx"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline 时间轴",
+      "description": "按输入顺序展示事件。每项可以包含时间、说明和不同颜色的节点。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/timeline.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/timeline.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tag",
+      "type": "registry:ui",
+      "title": "Tag 标签",
+      "description": "用颜色标记分类。提供 onClose 时显示移除按钮，由调用方决定是否移除。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/tag.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/tag.tsx"
+        },
+        {
+          "path": "registry/ui/button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/button.tsx"
+        },
+        {
+          "path": "registry/ui/badge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/badge.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "image",
+      "type": "registry:ui",
+      "title": "Image 图片",
+      "description": "图片加载失败时可切换到备用地址。开启预览后可用回车放大，按 Esc 关闭。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/image.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/image.tsx"
+        },
+        {
+          "path": "registry/ui/dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/dialog.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog 对话框",
+      "description": "打开原生模态对话框并管理焦点。按 Esc 关闭。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/dialog.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "AlertDialog 确认对话框",
+      "description": "在关键操作前明确说明后果。确认时可用 preventDefault 保持打开，取消和 Esc 不会执行确认动作。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/alert-dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/alert-dialog.tsx"
+        },
+        {
+          "path": "registry/ui/dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/dialog.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer 抽屉",
+      "description": "从四个方向打开模态面板，复用原生对话框的焦点管理和 Esc 关闭行为。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/drawer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/drawer.tsx"
+        },
+        {
+          "path": "registry/ui/dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/dialog.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover 气泡面板",
+      "description": "点击按钮展开内容，面板会跟随锚点移动。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/popover.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/popover.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip 文字提示",
+      "description": "悬停或键盘聚焦时显示简短的辅助说明。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/tooltip.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/tooltip.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "DropdownMenu 下拉菜单",
+      "description": "按方向键浏览可用操作，回车选择，Esc 关闭菜单。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/dropdown-menu.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/dropdown-menu.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "portal",
+      "type": "registry:ui",
+      "title": "Portal 传送门",
+      "description": "将子树挂载至页面正文、自定义容器或 ShadowRoot。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "packages/react/src/portal.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/portal.tsx"
+        }
+      ]
+    },
+    {
+      "name": "popconfirm",
+      "type": "registry:ui",
+      "title": "Popconfirm 气泡确认框",
+      "description": "在操作按钮旁请求二次确认。支持受控开关和自定义挂载容器。确认或取消时可调用 preventDefault() 保持打开。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/popconfirm.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/popconfirm.tsx"
+        },
+        {
+          "path": "registry/ui/dialog.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/dialog.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert 提示条",
+      "description": "展示与当前任务相关的状态。紧急消息可显式使用 alert 角色。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/alert.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/alert.tsx"
+        },
+        {
+          "path": "registry/ui/badge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/badge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast 轻提示",
+      "description": "每组消息独立管理。悬停或键盘聚焦暂停倒计时，时长为 0 时手动关闭。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/toast.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/toast.tsx"
+        },
+        {
+          "path": "registry/ui/button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/button.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress 进度条",
+      "description": "用原生进度条展示任务进展。省略 value 表示进度未知。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/progress.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner 加载指示",
+      "description": "为等待中的任务提供可访问的状态名称，尊重减少动态效果偏好。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/spinner.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/spinner.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "EmptyState 空状态",
+      "description": "说明列表为空的原因，并提供清除筛选或创建内容的操作。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/empty-state.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/empty-state.tsx"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton 骨架屏",
+      "description": "内容就绪前保留布局，装饰性占位元素不会被屏幕阅读器朗读。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/skeleton.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/skeleton.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "result",
+      "type": "registry:ui",
+      "title": "Result 结果页",
+      "description": "展示成功、提示、警告或错误状态。可自定义图标，并在说明下方添加后续操作。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/result.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/result.tsx"
+        },
+        {
+          "path": "registry/ui/badge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/badge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "watermark",
+      "type": "registry:ui",
+      "title": "Watermark 水印",
+      "description": "通过重复排列的 SVG 文字标记内容。可设置旋转角度和间距，保留底层内容的交互。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/watermark.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/watermark.tsx"
+        }
+      ]
+    },
+    {
+      "name": "aspect-ratio",
+      "type": "registry:ui",
+      "title": "AspectRatio 宽高比",
+      "description": "按宽度与高度的比值预留空间，默认正方形。图片和视频作为直接子元素时自动裁剪填充。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/aspect-ratio.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/aspect-ratio.tsx"
+        }
+      ]
+    },
+    {
+      "name": "flex",
+      "type": "registry:ui",
+      "title": "Flex 弹性布局",
+      "description": "控制主轴方向、对齐、换行和间距。gap 接受像素数值或 CSS 长度。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/flex.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/flex.tsx"
+        },
+        {
+          "path": "registry/ui/badge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/badge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "grid",
+      "type": "registry:ui",
+      "title": "Grid 网格布局",
+      "description": "默认两列。传入正整数可等分列宽，也能直接传入 CSS 网格轨道定义来实现自适应布局。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/grid.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/grid.tsx"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "ScrollArea 滚动区域",
+      "description": "为原生滚动区域指定可访问名称，按 Tab 聚焦后可用方向键滚动。支持纵向、横向和双向滚动。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/scroll-area.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/scroll-area.tsx"
+        }
+      ]
+    },
+    {
+      "name": "item",
+      "type": "registry:ui",
+      "title": "Item 列表项",
+      "description": "自由组合图标、标题、说明和操作。支持无边框、描边和浅色背景三种外观。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/item.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/item.tsx"
+        },
+        {
+          "path": "registry/ui/avatar.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/avatar.tsx"
+        },
+        {
+          "path": "registry/ui/switch.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/switch.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "resizable",
+      "type": "registry:ui",
+      "title": "Resizable 可调分栏",
+      "description": "拖动分隔条或用方向键调整首个面板的百分比。Home 和 End 跳到边界。传入 orientation=\"vertical\" 可改为上下分栏。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/resizable.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/resizable.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "CodeBlock 代码块",
+      "description": "按原样展示代码和语言名称。复制使用浏览器剪贴板，权限不足时提示手动复制。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/code-block.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/code-block.tsx"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command 命令面板",
+      "description": "按名称或关键词过滤操作。方向键跳过禁用项，回车执行当前指令。可重复执行同一操作。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/command.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/command.tsx"
+        }
+      ]
+    },
+    {
+      "name": "line-chart",
+      "type": "registry:ui",
+      "title": "LineChart 折线图",
+      "description": "以响应式 SVG 展示一组数值的变化趋势。数据按传入顺序绘制，读屏器可以读取每个数据点。",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/ui/line-chart.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/line-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "animated-tabs-indicator",
+      "type": "registry:ui",
+      "title": "AnimatedTabsIndicator 动画指示器",
+      "description": "使用 Web Animations API 的可选 Tabs 指示器。",
+      "dependencies": [
+        "@kingne/ui-engine-react@0.0.1"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/animated-tabs-indicator.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/animated-tabs-indicator.tsx"
+        },
+        {
+          "path": "registry/animations/bind-indicator-motion.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/animations/bind-indicator-motion.ts"
+        },
+        {
+          "path": "registry/ui/tabs.tsx",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/tabs.tsx"
+        },
+        {
+          "path": "registry/styles/animations.css",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css"
+        },
+        {
+          "path": "registry/styles/animations.css.d.ts",
+          "type": "registry:file",
+          "target": "@ui/ui-engine/animations.css.d.ts"
+        },
+        {
+          "path": "registry/animations/animate-element.ts",
+          "type": "registry:ui",
+          "target": "@ui/ui-engine/animations/animate-element.ts"
+        }
+      ]
+    }
+  ]
+}

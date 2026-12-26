@@ -1,0 +1,14 @@
+{
+  "name": "@kingne/ui-engine-dom",
+  "version": "0.0.1",
+  "description": "Framework-independent DOM positioning and element tracking for UI Engine.",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

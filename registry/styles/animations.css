@@ -1,0 +1,80 @@
+@layer components {
+  @keyframes ui-panel-enter {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+
+  @keyframes ui-spin {
+    to { rotate: 360deg; }
+  }
+  @keyframes ui-pulse {
+    50% { opacity: 0.45; }
+  }
+  @keyframes ui-drawer-enter {
+    from { translate: var(--ui-drawer-from); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(dialog[data-ui-motion="drawer"][open]) {
+      animation: ui-drawer-enter var(--ui-motion-duration, 200ms) var(--ui-motion-easing, ease-out);
+    }
+    :where(dialog[data-ui-motion="drawer"][data-side="left"]) { --ui-drawer-from: -100% 0; }
+    :where(dialog[data-ui-motion="drawer"][data-side="right"]) { --ui-drawer-from: 100% 0; }
+    :where(dialog[data-ui-motion="drawer"][data-side="top"]) { --ui-drawer-from: 0 -100%; }
+    :where(dialog[data-ui-motion="drawer"][data-side="bottom"]) { --ui-drawer-from: 0 100%; }
+
+    :where([data-ui-motion="spin"]) {
+      animation: ui-spin var(--ui-motion-duration, 800ms) linear infinite;
+    }
+    :where([data-ui-motion="pulse"]) {
+      animation: ui-pulse var(--ui-motion-duration, 1.6s) ease-in-out infinite;
+    }
+
+    /* Composed controls only animate their own triggers and panels. */
+    :where(
+      [data-ui-motion="colors"],
+      [data-ui-motion="segments"] > label,
+      [data-ui-motion="switch"],
+      [data-ui-motion="pagination"] > button,
+      [data-ui-motion="tree"] > [role="treeitem"],
+      table[data-ui-motion="table"] > thead > tr > th > button[data-sort-button],
+      thead[data-ui-motion="table"] > tr > th > button[data-sort-button],
+      [data-ui-motion="tabs"] > [role="tablist"] > [role="tab"],
+      [data-ui-motion="accordion"] > :is(h2, h3, h4, h5, h6) > button[aria-expanded]
+    ) {
+      transition-property:
+        color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+      transition-duration: var(--ui-motion-duration, 150ms);
+      transition-timing-function: var(--ui-motion-easing, cubic-bezier(0.4, 0, 0.2, 1));
+    }
+
+    :where([data-ui-motion="switch"])::before {
+      transition-property: transform, translate, scale, rotate;
+      transition-duration: var(--ui-motion-duration, 150ms);
+      transition-timing-function: var(--ui-motion-easing, cubic-bezier(0.4, 0, 0.2, 1));
+    }
+
+    :where(
+      [data-ui-motion="panel-enter"],
+      [data-ui-motion="tabs"] > [role="tabpanel"],
+      [data-ui-motion="accordion"] > [role="region"]
+    ) {
+      animation: ui-panel-enter var(--ui-motion-duration, 160ms) var(--ui-motion-easing, ease-out);
+    }
+
+    :where([data-ui-motion="indicator"]) {
+      transition-duration: var(--ui-motion-duration, 200ms);
+      transition-timing-function: var(--ui-motion-easing, cubic-bezier(0, 0, 0.2, 1));
+    }
+
+    :where([data-ui-motion="indicator"][data-orientation="horizontal"]) {
+      transition-property: translate, width;
+    }
+
+    :where([data-ui-motion="indicator"][data-orientation="vertical"]) {
+      transition-property: translate, height;
+    }
+  }
+}

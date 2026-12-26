@@ -1,0 +1,17 @@
+{
+  "name": "@kingne/ui-engine-core",
+  "version": "0.0.1",
+  "description": "Synchronous fields, asynchronous tasks and explicit subscriptions for UI Engine.",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0"
+  }
+}

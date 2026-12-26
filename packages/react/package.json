@@ -1,0 +1,32 @@
+{
+  "name": "@kingne/ui-engine-react",
+  "version": "0.0.1",
+  "description": "Composable React 19 components, headless hooks and ready-to-use styles for UI Engine.",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./ui": "./ui.ts",
+    "./styles.css": "./styles.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kingne/ui-engine-core": "workspace:*",
+    "@kingne/ui-engine-dom": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0"
+  }
+}

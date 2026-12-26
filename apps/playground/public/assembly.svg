@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 306 150" fill="none">
+  <defs>
+    <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 0 48 24M0 24 48 0" stroke="#8c86fb" stroke-width=".65"/>
+    </pattern>
+    <radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="mask"><ellipse cx="153" cy="75" rx="153" ry="75" fill="url(#fade)"/></mask>
+    <linearGradient id="surface" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#b5b1ff"/><stop offset="1" stop-color="#6154ed"/></linearGradient>
+    <g id="tile" stroke-linejoin="round" stroke-width=".85" stroke="#6158da">
+      <path d="M0 0 32 16 64 0V9L32 25 0 9Z" fill="#4a3cd3"/>
+      <path d="M0 0 32 16V25L0 9Z" fill="#8076fa"/>
+      <path d="M0 0 32-16 64 0 32 16Z" fill="url(#surface)"/>
+    </g>
+    <g id="glass" stroke-linejoin="round" stroke="#8984eb" stroke-width=".85">
+      <path d="M0 0 32 16 64 0V9L32 25 0 9Z" fill="#c6c5ff"/>
+      <path d="M0 0 32 16V25L0 9Z" fill="#e2e0ff"/>
+      <path d="M0 0 32-16 64 0 32 16Z" fill="#f2f2ff"/>
+    </g>
+  </defs>
+  <path fill="url(#grid)" opacity=".7" mask="url(#mask)" d="M0 0h306v150H0z"/>
+  <g stroke="#8983ef" stroke-dasharray="3 3" stroke-width="1.1">
+    <path d="m37 61 78 39 147-73M60 107l124-62 76 38M119 29v34M183 29v34"/>
+  </g>
+  <g fill="#746bf4"><circle cx="37" cy="61" r="2.5"/><circle cx="262" cy="27" r="2.5"/><circle cx="60" cy="107" r="2.5"/><circle cx="260" cy="83" r="2.5"/></g>
+  <use href="#glass" x="119" y="65"/>
+  <use href="#glass" x="80" y="85"/>
+  <use href="#tile" x="158" y="85"/>
+  <use href="#glass" x="119" y="105"/>
+  <use href="#tile" x="119" y="46"/>
+  <use href="#tile" x="119" y="28"/>
+  <path d="M140 28l11-5.5L162 28l-11 5.5z" fill="white" fill-opacity=".9"/>
+</svg>

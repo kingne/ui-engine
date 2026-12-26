@@ -1,0 +1,20 @@
+{
+  "name": "@kingne/ui-engine-registry",
+  "version": "0.0.1",
+  "description": "Install editable UI Engine components, Tailwind CSS 4 styles and React 19 hooks with the shadcn CLI.",
+  "type": "module",
+  "files": [
+    "registry.json",
+    "r/*.json"
+  ],
+  "keywords": [
+    "shadcn",
+    "registry",
+    "react",
+    "tailwindcss",
+    "ui-engine"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,51 @@
+# UI Engine 官网与组件文档
+
+[线上官网](https://ui-engine.kingoldluck.chatgpt.site/)通过 Sites 公开托管。[快速开始](https://ui-engine.kingoldluck.chatgpt.site/#guide)默认使用固定版本的 jsDelivr 地址。选择“切换到本站地址”可改用和官网一起部署的 [Registry](https://ui-engine.kingoldluck.chatgpt.site/r/registry.json)。
+
+从工作区根目录运行 `bun install --frozen-lockfile` 和 `bun run dev`。生产构建运行 `bun run build`。如只需生成网站，可执行 `bun run --filter @ui-engine/playground build`。
+
+构建结果在 `apps/playground/dist/`。把该目录的内容交给静态 HTTP 服务即可，页面使用哈希路由，无需为每个组件设置服务器重写。开发预览和正式构建都从同一份组件目录生成。
+
+线上站点使用静态快照。更新时将新生成的 `apps/playground/dist/` 发布到原有的 `ui-engine` 站点，保留 `r/` 和 `registry.json`。发布后在已初始化 shadcn 的独立项目中验证官网地址。
+
+```sh
+npx shadcn@latest add https://ui-engine.kingoldluck.chatgpt.site/r/button.json
+```
+
+## 文档结构
+
+| 位置 | 内容 |
+|---|---|
+| 首页 | 主题试色、组合示例和常用入口 |
+| `#guide` | 安装、SSR、受控与非受控用法 |
+| `#overview` | 组件目录，按平台快捷键 Ctrl K 或 ⌘ K 搜索 |
+| `#themes` | 主题颜色、CSS 变量和动画 |
+| `#playground` | 全部交互示例 |
+| `#button`、`#button/api` | 组件页和 API 直达地址 |
+
+## 添加文档
+
+1. 在 [catalog.ts](src/catalog.ts) 或对应分类文件中登记名称、中文标题、说明和基础 TSX。需要导入其他部件时，在 `parts` 填写带样式的组件名，`hooks` 填写无样式入口的导出名。在 `setup` 中声明示例依赖的状态。
+2. 为 [缩略预览](src/Preview.tsx) 和 [更多示例](src/examples.tsx) 提供实际渲染内容。小型演示可以在 [MoreDemos.tsx](src/MoreDemos.tsx) 中共用。预览应能与其他条目同时挂载，不要复用全局 ID 或在挂载时抢焦点。
+3. [构建插件](vite.config.ts) 用 `exampleCode` 编译读者可复制的代码。[API 生成器](component-api.ts) 从组件签名读取属性类型与必填标记。新增属性时在对应说明表中添加中文释义，检查受控联合、原生属性和特殊语义。
+4. 文件名使用组件名称的 kebab-case。示例需要从同一文件导入多个导出时，在 [registry-example.ts](src/registry-example.ts) 的 `owners` 中登记。组件之间使用相对导入，[生成器](registry.ts) 会跟踪本地依赖。
+5. 执行根目录的 `bun run test`、`bun run typecheck`、`bun run --filter @ui-engine/playground lint`、`bun run build`、`bun run test:package` 和 `bun run test:registry`。最后两项分别验证 npm 包示例的服务端渲染和 CLI 示例的独立编译。
+
+## 本地验证与自托管 Registry
+
+Vite 开发服务和官网静态构建同时提供 `/registry.json`、`/r/registry.json` 与 `/r/{name}.json`。在工作区根目录启动服务。
+
+```sh
+cd apps/playground
+bun run dev --host 127.0.0.1 --port 5201 --strictPort
+```
+
+在已初始化 shadcn 的测试应用中运行以下命令。使用本地地址可以验证尚未发布的修改。
+
+```sh
+npx shadcn@latest add http://127.0.0.1:5201/r/button.json
+```
+
+自托管完整官网时，保留静态目录下的 `r/` 文件夹。仅需 Registry 时，在根目录运行 `bun run build:registry` 并托管 `dist/registry/r/`。在目标项目的 `components.json` 中将 `registries["@ui-engine"]` 指向对应的完整 URL 模板，保留 `{name}.json` 占位符。
+
+官网默认使用 [Registry 包](../../registry/package.json) 对应版本的 jsDelivr 地址。点击“切换到本站地址”可以改用当前站点的 Registry，安装命令和命名空间配置会保留部署子目录。发布新版本时同步更新[包内说明](../../registry/README.md)和根目录 README，并验证公网安装。

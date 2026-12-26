@@ -1,0 +1,3 @@
+[test]
+# React DOM detects input event support when its module loads.
+preload = ["./tests/dom.ts"]
