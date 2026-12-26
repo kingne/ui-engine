@@ -92,6 +92,23 @@ function Install({
             {fromCDN ? '切换到本站地址' : '切换到 jsDelivr'}
           </button>
         </div>
+        <details className="space-y-3">
+          <summary className="cursor-pointer font-medium text-foreground hover:text-primary">
+            从 GitHub 直接安装
+          </summary>
+          <CodeBlock language="终端" code={`npx shadcn@latest add kingne/ui-engine/${name}`} />
+          {!entry && (
+            <>
+              <p>
+                使用 GitHub 仓库名时无需配置 <code>registries</code>。也可以按关键词查找组件。
+              </p>
+              <CodeBlock
+                language="终端"
+                code="npx shadcn@latest search kingne/ui-engine --query date"
+              />
+            </>
+          )}
+        </details>
       </TabsPanel>
       {managers.map(({ value, command }) => (
         <TabsPanel key={value} value={value} tabs={tabs}>

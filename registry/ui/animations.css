@@ -1,2 +1,3 @@
 /* Source checkout. The CLI places the stylesheet itself at this path. */
+@layer theme, base, components, utilities;
 @import "../styles/animations.css";

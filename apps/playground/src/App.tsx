@@ -386,6 +386,7 @@ export default function App({ docs }: { docs?: Documentation }) {
         </a>
         <a href="#guide">快速开始</a>
         <a href="#overview">组件目录</a>
+        <a href="https://github.com/kingne/ui-engine">GitHub ↗</a>
         <a href="https://www.npmjs.com/package/@kingne/ui-engine-react">npm ↗</a>
       </footer>
     </>

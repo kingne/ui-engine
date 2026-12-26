@@ -5,6 +5,7 @@ import { act } from 'react';
 import { hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { generateApi } from '../apps/playground/component-api';
+import App from '../apps/playground/src/App';
 import { entries, exampleCode, slug } from '../apps/playground/src/catalog';
 import { Detail, Guide } from '../apps/playground/src/Docs';
 import { Home } from '../apps/playground/src/Home';
@@ -31,6 +32,8 @@ test('every document uses the public npm scope and has named, typed API rows', (
   const guide = renderToString(<Guide />);
   assert.ok(guide.includes('npx shadcn@latest init'));
   assert.ok(guide.includes(`npx shadcn@latest add ${registry}button.json`));
+  assert.ok(guide.includes('npx shadcn@latest add kingne/ui-engine/button'));
+  assert.ok(guide.includes('npx shadcn@latest search kingne/ui-engine --query date'));
   assert.ok(guide.includes(`${registry}{name}.json`));
   assert.doesNotMatch(guide, /127\.0\.0\.1|localhost/);
   assert.ok(guide.includes('npx shadcn@latest add @ui-engine/date-picker'));
@@ -59,6 +62,7 @@ test('CLI snippets import each installed file once and keep shared hooks in the 
 });
 
 test('the landing page exposes working documentation destinations and demo navigation', () => {
+  assert.ok(renderToString(<App />).includes('href="https://github.com/kingne/ui-engine"'));
   const view = renderToString(<Home accent={0} setAccent={() => {}} />);
   for (const text of ['#guide', '#overview', '数据表格', '日期与时间', '添加成员', '总访问量'])
     assert.ok(view.includes(text), text);
@@ -67,6 +71,14 @@ test('the landing page exposes working documentation destinations and demo navig
 function Sample() {
   return <input defaultValue="example" />;
 }
+
+test('component pages use their own GitHub slug and reserve search instructions for the guide', () => {
+  const entry = entries.find((item) => item.name === 'DateTimeRangePicker');
+  assert.ok(entry);
+  const page = renderToString(<Detail entry={entry} />);
+  assert.ok(page.includes('npx shadcn@latest add kingne/ui-engine/date-time-range-picker'));
+  assert.ok(!page.includes('npx shadcn@latest search'));
+});
 
 test('the documentation hydrates the live sample, toggles code and resets only that sample', async () => {
   const entry = entries.find((e) => e.name === 'Button');
@@ -99,6 +111,16 @@ test('the documentation hydrates the live sample, toggles code and resets only t
     assert.equal(host.querySelector('.live-frame input'), input);
     assert.equal(findButton('shadcn CLI').getAttribute('aria-selected'), 'true');
     assert.ok(host.textContent?.includes(`npx shadcn@latest add ${registry}button.json`));
+    const github = host.querySelector('#install + div details');
+    assert.ok(github instanceof window.HTMLDetailsElement);
+    assert.equal(github.open, false);
+    github.querySelector('summary')?.click();
+    assert.equal(github.open, true);
+    assert.equal(
+      github.querySelector('code')?.textContent,
+      'npx shadcn@latest add kingne/ui-engine/button',
+    );
+    assert.ok(github.querySelector('button'));
     await act(async () => findButton('切换到本站地址').click());
     assert.ok(
       host.textContent?.includes('npx shadcn@latest add https://docs.example.org/ui/r/button.json'),

@@ -1,5 +1,7 @@
 @import "tailwindcss";
-@import "@kingne/ui-engine-react/styles.css";
+/* Registry components import their animation stylesheet directly. */
+@import "../../../registry/styles/theme.css";
+@source "../../../registry/ui";
 
 @layer base {
   body {
