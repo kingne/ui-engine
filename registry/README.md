@@ -8,7 +8,7 @@ Run these commands in your application. Skip `init` if it already has a shadcn `
 
 ```sh
 npx shadcn@latest init
-npx shadcn@latest add https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.1/r/button.json
+npx shadcn@latest add https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.2/r/button.json
 ```
 
 ```tsx
@@ -30,7 +30,7 @@ Merge this entry into `components.json`.
 ```json
 {
   "registries": {
-    "@ui-engine": "https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.1/r/{name}.json"
+    "@ui-engine": "https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.2/r/{name}.json"
   }
 }
 ```
@@ -40,4 +40,4 @@ npx shadcn@latest search @ui-engine -q date
 npx shadcn@latest add @ui-engine/date-picker @ui-engine/checkbox-group
 ```
 
-Browse the [registry index](https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.1/r/registry.json). Each item includes its local dependencies. Review changes with `shadcn add --dry-run` before replacing customized files.
+Browse the [registry index](https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.2/r/registry.json). Each item includes its local dependencies. Review changes with `shadcn add --dry-run` before replacing customized files.

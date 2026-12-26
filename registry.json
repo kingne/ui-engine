@@ -9,7 +9,7 @@
       "title": "Button 按钮",
       "description": "提交表单、执行操作，或在提交期间锁定按钮。默认类型为 button。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -49,7 +49,7 @@
       "title": "Avatar 头像",
       "description": "展示用户头像。图片缺失或加载失败时显示备用内容。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -65,7 +65,7 @@
       "title": "Card 卡片",
       "description": "自由组合标题、正文和操作栏，展示一组相关内容。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -110,7 +110,7 @@
       "title": "Toggle 切换按钮",
       "description": "切换单个操作的按下状态。支持受控、非受控和纯 Hook 用法。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -136,7 +136,7 @@
       "title": "ButtonGroup 按钮组",
       "description": "用原生 fieldset 连接一组按钮。支持横向、纵向布局与整组禁用，按钮各自保留原有操作。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -195,7 +195,7 @@
       "title": "ToggleGroup 切换按钮组",
       "description": "默认单选，再次点击取消选择。传入 type=\"multiple\" 可多选。方向键移动焦点并跳过禁用项，空格切换。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -221,7 +221,7 @@
       "title": "FormField 表单字段",
       "description": "把标签、说明、必填标记与错误消息显式关联到一个输入框。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -252,7 +252,7 @@
       "title": "Switch 开关",
       "description": "开关可通过空格切换，并参与原生表单的提交和重置。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -278,7 +278,7 @@
       "title": "Checkbox 复选框",
       "description": "在未选、选中和半选之间切换。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -304,7 +304,7 @@
       "title": "CheckboxGroup 复选框组",
       "description": "组合多项选择与全选，并从选中项推导半选状态。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -335,7 +335,7 @@
       "title": "RadioGroup 单选组",
       "description": "用方向键在可用选项之间移动，每次选择一个值。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -361,7 +361,7 @@
       "title": "SegmentedControl 分段选择",
       "description": "从一组互斥选项中选择一项。方向键跳过禁用项，可直接用于原生表单。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -387,7 +387,7 @@
       "title": "Rating 评分",
       "description": "用键盘或鼠标选择整数评分。默认 5 星，支持 1 至 10 个选项，空值使用 null。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -413,7 +413,7 @@
       "title": "Slider 滑块",
       "description": "拖动滑块或使用键盘调整数值，支持步长和范围限制。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -439,7 +439,7 @@
       "title": "TextInput 文本框",
       "description": "输入一行文字。支持中文输入法、清空操作和原生校验。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -465,7 +465,7 @@
       "title": "Textarea 多行文本",
       "description": "编辑多行文本，支持换行、字数限制和清空。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -491,7 +491,7 @@
       "title": "NumberInput 数字输入",
       "description": "输入数值，用 null 表示空值，保留未通过范围校验的编辑内容。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -517,7 +517,7 @@
       "title": "PasswordInput 密码输入",
       "description": "显示或隐藏密码，同时保留编辑位置和选区。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -548,7 +548,7 @@
       "title": "OtpInput 验证码",
       "description": "支持全角数字、粘贴和选区替换，保留前导零。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -574,7 +574,7 @@
       "title": "FileInput 文件选择",
       "description": "通过原生文件框选择、清空和提交附件。支持多选和文件类型提示。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -600,7 +600,7 @@
       "title": "Select 选择器",
       "description": "使用键盘或鼠标从列表中选择一项。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -626,7 +626,7 @@
       "title": "Combobox 可搜索选择器",
       "description": "输入关键词过滤列表，支持中文输入法和键盘导航。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -662,7 +662,7 @@
       "title": "MultiSelect 多选选择器",
       "description": "在浮层中搜索和勾选多项内容。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -703,7 +703,7 @@
       "title": "TreeSelect 树形选择器",
       "description": "在下拉树中搜索并选择节点。支持单选、多选和父子联动，筛选时保留已有选择。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -744,7 +744,7 @@
       "title": "Cascader 级联选择器",
       "description": "逐列浏览层级数据，选中末级选项后返回完整路径。支持路径搜索和跨分支多选。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -785,7 +785,7 @@
       "title": "Transfer 穿梭框",
       "description": "在两份列表间批量移动项目。两侧可独立搜索，全选和移动只影响当前筛选结果中的可用项。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -821,7 +821,7 @@
       "title": "TagsInput 标签输入",
       "description": "用回车或逗号确认草稿，支持批量粘贴、去重和删除。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -852,7 +852,7 @@
       "title": "InputGroup 输入框组",
       "description": "将前后缀与输入框放在同一个边框内。输入框单独设置可访问名称，禁用 fieldset 时所有内置控件都会禁用。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -883,7 +883,7 @@
       "title": "Label 表单标签",
       "description": "用 htmlFor 关联控件，也可以直接包裹控件。标签的 required 仅显示星号，原生校验需在控件上设置 required。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -938,7 +938,7 @@
       "title": "ColorPicker 颜色选择器",
       "description": "打开系统取色面板，按 #rrggbb 格式读取颜色。可使用 name 和 form 关联原生表单，支持提交和重置。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -964,7 +964,7 @@
       "title": "DateInput 日期输入",
       "description": "使用浏览器原生日期控件，提交 YYYY-MM-DD 格式的字符串。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -995,7 +995,7 @@
       "title": "TimeInput 时间输入",
       "description": "输入本地时刻，按秒设置步进。支持跨午夜的时间范围、原生校验和表单重置。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1026,7 +1026,7 @@
       "title": "TimePicker 时间选择器",
       "description": "分列选择小时、分钟和秒，确认后生效。支持自定义步进、跨午夜范围和禁用时段。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1062,7 +1062,7 @@
       "title": "TimeRangePicker 时间范围选择器",
       "description": "选择起止时间，结束早于开始时自动标记次日。可按秒设置步进，范围内不能包含禁用时间。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1098,7 +1098,7 @@
       "title": "Calendar 日历",
       "description": "方向键移动焦点，PageUp 和 PageDown 翻月。按住 Shift 可翻年，回车确认。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1124,7 +1124,7 @@
       "title": "DatePicker 日期选择器",
       "description": "在浮层中选择日期。按 Esc 取消并返回触发按钮，表单提交日期字符串。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1160,7 +1160,7 @@
       "title": "DateTimePicker 日期时间选择器",
       "description": "先选日期，再调整时分秒。支持限定每日时段，也能单独禁用某天的预约时间。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1201,7 +1201,7 @@
       "title": "DateRangePicker 日期范围选择器",
       "description": "选择起止日期或使用快捷范围。先选结束日也能自动排序，两次选择同一天可指定单日。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1242,7 +1242,7 @@
       "title": "DateTimeRangePicker 日期时间范围选择器",
       "description": "分别选择起止日期和时间。跨夜时选次日作为结束日期，整个范围都要避开禁用日期和时间。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1288,7 +1288,7 @@
       "title": "Breadcrumb 面包屑",
       "description": "展示页面层级，末项标识当前位置。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1304,7 +1304,7 @@
       "title": "Tabs 标签页",
       "description": "在面板间切换，支持纵向布局、手动激活和可选的动画指示器。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1330,7 +1330,7 @@
       "title": "Steps 步骤条",
       "description": "按顺序展示已完成、当前及后续步骤。应用决定什么时候进入下一步。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1346,7 +1346,7 @@
       "title": "Collapsible 折叠区",
       "description": "独立展开或收起一块内容。收起时保留内部状态，支持外部控制和自由组合。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1372,7 +1372,7 @@
       "title": "Accordion 折叠面板",
       "description": "展开或收起相关内容，支持独立部件和多项展开。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1398,7 +1398,7 @@
       "title": "Pagination 分页",
       "description": "按页浏览数据，支持首尾边界和省略页。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1424,7 +1424,7 @@
       "title": "Tree 树形控件",
       "description": "用方向键浏览多层目录，单选一个节点，或批量勾选权限并显示父节点的半选状态。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1450,7 +1450,7 @@
       "title": "Table 表格",
       "description": "用列定义渲染数据，按需组合排序、筛选和分页。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1476,7 +1476,7 @@
       "title": "RowSelection 行选择",
       "description": "选择当前页或单独一行，翻页后保留其他页面的选择。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1512,7 +1512,7 @@
       "title": "Carousel 轮播",
       "description": "用前后按钮或左右键切换幻灯片，Home 和 End 跳到首尾。索引从 0 开始，设置 loop={false} 可关闭循环。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1580,7 +1580,7 @@
       "title": "Tag 标签",
       "description": "用颜色标记分类。提供 onClose 时显示移除按钮，由调用方决定是否移除。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1616,7 +1616,7 @@
       "title": "Image 图片",
       "description": "图片加载失败时可切换到备用地址。开启预览后可用回车放大，按 Esc 关闭。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1647,7 +1647,7 @@
       "title": "Dialog 对话框",
       "description": "打开原生模态对话框并管理焦点。按 Esc 关闭。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1673,7 +1673,7 @@
       "title": "AlertDialog 确认对话框",
       "description": "在关键操作前明确说明后果。确认时可用 preventDefault 保持打开，取消和 Esc 不会执行确认动作。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1704,7 +1704,7 @@
       "title": "Drawer 抽屉",
       "description": "从四个方向打开模态面板，复用原生对话框的焦点管理和 Esc 关闭行为。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1735,7 +1735,7 @@
       "title": "Popover 气泡面板",
       "description": "点击按钮展开内容，面板会跟随锚点移动。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1761,7 +1761,7 @@
       "title": "Tooltip 文字提示",
       "description": "悬停或键盘聚焦时显示简短的辅助说明。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1787,7 +1787,7 @@
       "title": "DropdownMenu 下拉菜单",
       "description": "按方向键浏览可用操作，回车选择，Esc 关闭菜单。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1827,7 +1827,7 @@
       "title": "Popconfirm 气泡确认框",
       "description": "在操作按钮旁请求二次确认。支持受控开关和自定义挂载容器。确认或取消时可调用 preventDefault() 保持打开。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1858,7 +1858,7 @@
       "title": "Alert 提示条",
       "description": "展示与当前任务相关的状态。紧急消息可显式使用 alert 角色。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1879,7 +1879,7 @@
       "title": "Toast 轻提示",
       "description": "每组消息独立管理。悬停或键盘聚焦暂停倒计时，时长为 0 时手动关闭。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1910,7 +1910,7 @@
       "title": "Progress 进度条",
       "description": "用原生进度条展示任务进展。省略 value 表示进度未知。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -1926,7 +1926,7 @@
       "title": "Spinner 加载指示",
       "description": "为等待中的任务提供可访问的状态名称，尊重减少动态效果偏好。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -2084,7 +2084,7 @@
       "title": "Item 列表项",
       "description": "自由组合图标、标题、说明和操作。支持无边框、描边和浅色背景三种外观。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -2120,7 +2120,7 @@
       "title": "Resizable 可调分栏",
       "description": "拖动分隔条或用方向键调整首个面板的百分比。Home 和 End 跳到边界。传入 orientation=\"vertical\" 可改为上下分栏。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -2146,7 +2146,7 @@
       "title": "CodeBlock 代码块",
       "description": "按原样展示代码和语言名称。复制使用浏览器剪贴板，权限不足时提示手动复制。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -2162,7 +2162,7 @@
       "title": "Command 命令面板",
       "description": "按名称或关键词过滤操作。方向键跳过禁用项，回车执行当前指令。可重复执行同一操作。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {
@@ -2192,7 +2192,7 @@
       "title": "AnimatedTabsIndicator 动画指示器",
       "description": "使用 Web Animations API 的可选 Tabs 指示器。",
       "dependencies": [
-        "@kingne/ui-engine-react@0.0.1"
+        "@kingne/ui-engine-react@0.0.2"
       ],
       "files": [
         {

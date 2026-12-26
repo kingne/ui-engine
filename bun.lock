@@ -47,18 +47,18 @@
     },
     "packages/core": {
       "name": "@kingne/ui-engine-core",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "devDependencies": {
         "@types/node": "^26.0.0",
       },
     },
     "packages/dom": {
       "name": "@kingne/ui-engine-dom",
-      "version": "0.0.1",
+      "version": "0.0.2",
     },
     "packages/react": {
       "name": "@kingne/ui-engine-react",
-      "version": "0.0.1",
+      "version": "0.0.2",
       "dependencies": {
         "@kingne/ui-engine-core": "workspace:*",
         "@kingne/ui-engine-dom": "workspace:*",
