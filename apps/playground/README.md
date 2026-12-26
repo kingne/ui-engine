@@ -1,6 +1,6 @@
 # UI Engine 官网与组件文档
 
-[线上官网](https://ui-engine.kingoldluck.chatgpt.site/)通过 Sites 公开托管。[快速开始](https://ui-engine.kingoldluck.chatgpt.site/#guide)默认使用固定版本的 jsDelivr 地址。选择“切换到本站地址”可改用和官网一起部署的 [Registry](https://ui-engine.kingoldluck.chatgpt.site/r/registry.json)。
+[线上官网](https://ui-engine.kingoldluck.chatgpt.site/)和[文档](https://kingne.github.io/ui-engine/#overview)共用一次构建。[快速开始](https://ui-engine.kingoldluck.chatgpt.site/#guide)默认使用固定版本的 jsDelivr 地址。选择“切换到本站地址”可改用和官网一起部署的 [Registry](https://ui-engine.kingoldluck.chatgpt.site/r/registry.json)。
 
 在安装区域展开“从 GitHub 直接安装”即可复制类似 `npx shadcn@latest add kingne/ui-engine/button` 的命令。这条命令读取 [GitHub 源码](https://github.com/kingne/ui-engine)，不需要配置自定义命名空间。
 
@@ -8,10 +8,18 @@
 
 构建结果在 `apps/playground/dist/`。把该目录的内容交给静态 HTTP 服务即可，页面使用哈希路由，无需为每个组件设置服务器重写。开发预览和正式构建都从同一份组件目录生成。
 
-线上站点使用静态快照。更新时将新生成的 `apps/playground/dist/` 发布到原有的 `ui-engine` 站点，保留 `r/` 和 `registry.json`。发布后在已初始化 shadcn 的独立项目中验证官网地址。
+## 自动部署
+
+推送到 `main` 会触发 [Verify and deploy docs](https://github.com/kingne/ui-engine/actions/workflows/pages.yml)。也可以在这个页面选择 `Run workflow`，指定 `main` 重新发布。
+
+1. 按锁文件安装依赖，运行测试、类型检查和 lint。重新生成根目录 `registry.json` 并检查 Git 差异，用 shadcn CLI 校验文件引用，再验证各个安装项、示例、npm 包和 SSR。索引过期时，本地运行 `bun run registry:sync`，将更新的索引和源码一起提交。
+2. 检查通过后构建官网。将站点的 `registry.json` 和 `r/` 与已经验证的 Registry 逐文件比较。只上传 `apps/playground/dist/`，不发布 npm 包。
+3. 独立的部署任务将构建产物发布到 [GitHub Pages](https://kingne.github.io/ui-engine/)，然后检查[线上提交号](https://kingne.github.io/ui-engine/revision.txt)、首页、Registry 索引和 Button 安装文件。部署前任何一步失败都会保留上一次发布。
+
+仓库的 **Settings → Pages → Source** 选择 **GitHub Actions**。只有部署任务有 Pages 和 OIDC 写权限，无需配置个人访问令牌。在已初始化 shadcn 的独立项目中可以验证安装。
 
 ```sh
-npx shadcn@latest add https://ui-engine.kingoldluck.chatgpt.site/r/button.json
+npx shadcn@latest add https://kingne.github.io/ui-engine/r/button.json
 ```
 
 ## 文档结构

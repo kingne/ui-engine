@@ -1,6 +1,6 @@
 # UI Engine
 
-[官网](https://ui-engine.kingoldluck.chatgpt.site/) · [快速开始](https://ui-engine.kingoldluck.chatgpt.site/#guide) · [组件文档](https://ui-engine.kingoldluck.chatgpt.site/#overview) · [示例](https://ui-engine.kingoldluck.chatgpt.site/#playground)
+[官网](https://ui-engine.kingoldluck.chatgpt.site/) · [快速开始](https://ui-engine.kingoldluck.chatgpt.site/#guide) · [组件文档](https://ui-engine.kingoldluck.chatgpt.site/#overview) · [示例](https://ui-engine.kingoldluck.chatgpt.site/#playground) · [部署记录](https://github.com/kingne/ui-engine/actions/workflows/pages.yml)
 
 React 19 组件库，包含无样式组件与 Hook、可复制的 Tailwind CSS v4 源码，以及可直接安装的 ESM 包。
 
@@ -1717,6 +1717,8 @@ function showPanel(panel: HTMLElement) {
 - [本地打包](scripts/build-library.ts) 生成三个 ESM 压缩包、类型声明和预编译样式。
 
 ## 验证
+
+推送到 `main` 后，[GitHub Actions](.github/workflows/pages.yml) 自动执行测试、类型检查、Playground lint 和 Registry 校验。全部通过后才会构建官网与文档，并发布到 [GitHub Pages](https://kingne.github.io/ui-engine/)。[发布说明](apps/playground/README.md#自动部署)介绍了如何确认线上版本。npm 发版保持独立。
 
 ```sh
 bun run test
