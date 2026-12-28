@@ -1,6 +1,6 @@
 {
   "name": "@kingne/ui-engine-dom",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "Framework-independent DOM positioning and element tracking for UI Engine.",
   "private": true,
   "type": "module",
