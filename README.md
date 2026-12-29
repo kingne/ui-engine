@@ -89,7 +89,7 @@ bun run dev
 官网地址跟随站点部署更新。需要固定 [Registry 包](https://www.npmjs.com/package/@kingne/ui-engine-registry) 版本时，首次注册可选用 jsDelivr 模板。
 
 ```sh
-npx shadcn@latest registry add @ui-engine=https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.5/r/{name}.json
+npx shadcn@latest registry add @ui-engine=https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.6/r/{name}.json
 ```
 
 **已注册的项目**再次运行 `registry add` 会跳过同名来源。切换或升级时，直接修改 [components.json](https://ui.shadcn.com/docs/components-json#registries) 中的 `registries["@ui-engine"]`，保留其他配置。下面仅展示要合并的字段。
@@ -97,7 +97,7 @@ npx shadcn@latest registry add @ui-engine=https://cdn.jsdelivr.net/npm/@kingne/u
 ```json
 {
   "registries": {
-    "@ui-engine": "https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.5/r/{name}.json"
+    "@ui-engine": "https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.6/r/{name}.json"
   }
 }
 ```
@@ -105,10 +105,10 @@ npx shadcn@latest registry add @ui-engine=https://cdn.jsdelivr.net/npm/@kingne/u
 临时安装单个组件时也可以直接指定 URL，无需改变现有来源。
 
 ```sh
-npx shadcn@latest add https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.5/r/button.json
+npx shadcn@latest add https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.6/r/button.json
 ```
 
-[固定版本的目录](https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.5/r/registry.json)覆盖组件和可选的 `animated-tabs-indicator`。自托管时在组件页展开“首次使用”，选择“当前站点”，详见[官网开发文档](apps/playground/README.md)。
+[固定版本的目录](https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.6/r/registry.json)覆盖组件和可选的 `animated-tabs-indicator`。自托管时在组件页展开“首次使用”，选择“当前站点”，详见[官网开发文档](apps/playground/README.md)。
 
 ### 通过 npm 使用预编译组件
 
@@ -126,7 +126,7 @@ npm install @kingne/ui-engine-react
 使用 npm 的应用在根目录执行以下命令。
 
 ```sh
-npm install ./vendor/kingne-ui-engine-core-0.0.5.tgz ./vendor/kingne-ui-engine-dom-0.0.5.tgz ./vendor/kingne-ui-engine-react-0.0.5.tgz
+npm install ./vendor/kingne-ui-engine-core-0.0.6.tgz ./vendor/kingne-ui-engine-dom-0.0.6.tgz ./vendor/kingne-ui-engine-react-0.0.6.tgz
 ```
 
 使用 Bun 1.3.6 时，先将下面的 `overrides` 合并到应用的 `package.json`。这样 Bun 解析 React 包的传递依赖时，会使用同一组本地文件。
@@ -134,14 +134,14 @@ npm install ./vendor/kingne-ui-engine-core-0.0.5.tgz ./vendor/kingne-ui-engine-d
 ```json
 {
   "overrides": {
-    "@kingne/ui-engine-core": "file:./vendor/kingne-ui-engine-core-0.0.5.tgz",
-    "@kingne/ui-engine-dom": "file:./vendor/kingne-ui-engine-dom-0.0.5.tgz"
+    "@kingne/ui-engine-core": "file:./vendor/kingne-ui-engine-core-0.0.6.tgz",
+    "@kingne/ui-engine-dom": "file:./vendor/kingne-ui-engine-dom-0.0.6.tgz"
   }
 }
 ```
 
 ```sh
-bun add ./vendor/kingne-ui-engine-core-0.0.5.tgz ./vendor/kingne-ui-engine-dom-0.0.5.tgz ./vendor/kingne-ui-engine-react-0.0.5.tgz
+bun add ./vendor/kingne-ui-engine-core-0.0.6.tgz ./vendor/kingne-ui-engine-dom-0.0.6.tgz ./vendor/kingne-ui-engine-react-0.0.6.tgz
 ```
 
 </details>

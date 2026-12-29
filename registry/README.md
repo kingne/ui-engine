@@ -44,7 +44,7 @@ Each [registry item](https://ui-engine.kingoldluck.chatgpt.site/r/registry.json)
 The website tracks the latest deployment. To register the version in this package, use the jsDelivr template when setting up a project.
 
 ```sh
-npx shadcn@latest registry add @ui-engine=https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.5/r/{name}.json
+npx shadcn@latest registry add @ui-engine=https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.6/r/{name}.json
 ```
 
 The CLI skips an existing namespace. To switch sources or upgrade a pinned version, update just the `@ui-engine` entry in `components.json` and keep your other settings.
@@ -52,16 +52,16 @@ The CLI skips an existing namespace. To switch sources or upgrade a pinned versi
 ```json
 {
   "registries": {
-    "@ui-engine": "https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.5/r/{name}.json"
+    "@ui-engine": "https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.6/r/{name}.json"
   }
 }
 ```
 
 ## Install without registration
 
-Choose a direct URL from the [pinned index](https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.5/r/registry.json) or a GitHub path.
+Choose a direct URL from the [pinned index](https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.6/r/registry.json) or a GitHub path.
 
 ```sh
-npx shadcn@latest add https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.5/r/button.json
+npx shadcn@latest add https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.6/r/button.json
 npx shadcn@latest add kingne/ui-engine/dialog
 ```

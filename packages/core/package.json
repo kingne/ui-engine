@@ -1,6 +1,6 @@
 {
   "name": "@kingne/ui-engine-core",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Synchronous fields, asynchronous tasks and explicit subscriptions for UI Engine.",
   "private": true,
   "type": "module",
