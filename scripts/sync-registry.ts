@@ -6,7 +6,6 @@ import { buildRegistry } from '../apps/playground/registry';
 const index = buildRegistry().get('registry.json');
 if (!index) throw new Error('Registry index was not generated');
 const registry = JSON.parse(index);
-registry.homepage = 'https://ui-engine.kingoldluck.chatgpt.site/';
 await Bun.write(
   join(import.meta.dir, '../registry.json'),
   `${JSON.stringify(registry, null, 2)}\n`,

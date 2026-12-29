@@ -2,6 +2,7 @@
   "name": "@kingne/ui-engine-registry",
   "version": "0.0.5",
   "description": "Install editable UI Engine components, Tailwind CSS 4 styles and React 19 hooks with the shadcn CLI.",
+  "homepage": "https://ui-engine.kingoldluck.chatgpt.site/",
   "type": "module",
   "repository": {
     "type": "git",

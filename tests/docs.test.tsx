@@ -9,10 +9,12 @@ import App from '../apps/playground/src/App';
 import { entries, exampleCode, slug } from '../apps/playground/src/catalog';
 import { Detail, Guide } from '../apps/playground/src/Docs';
 import { Home } from '../apps/playground/src/Home';
+import { RegistryInstall } from '../apps/playground/src/RegistryInstall';
 import { installNames, localExampleCode } from '../apps/playground/src/registry-example';
 import registryPackage from '../registry/package.json';
 
-const registry = `https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@${registryPackage.version}/r/`;
+const official = 'https://ui-engine.kingoldluck.chatgpt.site/r/';
+const pinned = `https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@${registryPackage.version}/r/`;
 
 test('every document uses the public npm scope and has named, typed API rows', () => {
   const api = generateApi(entries);
@@ -29,17 +31,28 @@ test('every document uses the public npm scope and has named, typed API rows', (
   }
   assert.ok(api.DateTimeRangePicker?.some((p) => p.name === 'label' && p.required));
   assert.ok(api.Button?.some((p) => p.name === 'variant' && p.type.includes('outline')));
+}, 15000);
+
+test('the guide registers the URL template once before using namespaced commands', () => {
   const guide = renderToString(<Guide />);
-  assert.ok(guide.includes('npx shadcn@latest init'));
-  assert.ok(guide.includes(`npx shadcn@latest add ${registry}button.json`));
+  const init = guide.indexOf('npx shadcn@latest init');
+  const register = guide.indexOf(
+    `npx shadcn@latest registry add @ui-engine=${official}{name}.json`,
+  );
+  const add = guide.indexOf('npx shadcn@latest add @ui-engine/button');
+  assert.ok(init >= 0 && init < register && register < add);
+  assert.equal(guide.match(/shadcn@latest registry add/g)?.length, 1);
   assert.ok(guide.includes('npx shadcn@latest add kingne/ui-engine/button'));
-  assert.ok(guide.includes('npx shadcn@latest search kingne/ui-engine --query date'));
-  assert.ok(guide.includes(`${registry}{name}.json`));
+  assert.ok(guide.includes('npx shadcn@latest list @ui-engine'));
+  assert.ok(guide.includes('npx shadcn@latest search @ui-engine --query date'));
+  assert.ok(guide.includes('npx shadcn@latest view @ui-engine/date-picker'));
   assert.doesNotMatch(guide, /127\.0\.0\.1|localhost/);
-  assert.ok(guide.includes('npx shadcn@latest add @ui-engine/date-picker'));
+  assert.ok(
+    guide.includes('npx shadcn@latest add @ui-engine/date-picker @ui-engine/checkbox-group'),
+  );
   assert.match(guide, /npm install @kingne\/ui-engine-react/);
   assert.match(guide, /pnpm add @kingne\/ui-engine-react/);
-}, 15000);
+});
 
 test('CLI snippets import each installed file once and keep shared hooks in the React package', () => {
   for (const entry of entries) {
@@ -72,12 +85,74 @@ function Sample() {
   return <input defaultValue="example" />;
 }
 
-test('component pages use their own GitHub slug and reserve search instructions for the guide', () => {
-  const entry = entries.find((item) => item.name === 'DateTimeRangePicker');
-  assert.ok(entry);
-  const page = renderToString(<Detail entry={entry} />);
-  assert.ok(page.includes('npx shadcn@latest add kingne/ui-engine/date-time-range-picker'));
-  assert.ok(!page.includes('npx shadcn@latest search'));
+test('every component can be added by name, direct URL or GitHub slug', () => {
+  for (const entry of entries) {
+    const page = renderToString(<RegistryInstall entry={entry} />);
+    const name = slug(entry.name);
+    assert.ok(page.includes(`npx shadcn@latest add @ui-engine/${name}</code>`), name);
+    assert.ok(page.includes(`npx shadcn@latest add ${official}${name}.json`), name);
+    assert.ok(page.includes(`npx shadcn@latest add kingne/ui-engine/${name}`), name);
+    assert.ok(!page.includes('npx shadcn@latest search'));
+  }
+});
+
+test('registry setup hydrates and keeps the registration, config and direct URL in sync', async () => {
+  const button = entries.find((entry) => entry.name === 'Button');
+  assert.ok(button);
+  const view = <RegistryInstall entry={button} />;
+  const host = document.body.appendChild(document.createElement('div'));
+  host.innerHTML = renderToString(view);
+  const errors: unknown[] = [];
+  let root: Root | undefined;
+  const base = document.head.appendChild(document.createElement('base'));
+  base.href = 'https://docs.example.org/ui/index.html#button';
+  try {
+    await act(async () => {
+      root = hydrateRoot(host, view, { onRecoverableError: (e) => errors.push(e) });
+    });
+    assert.deepEqual(errors, []);
+    const setup = host.querySelector('details');
+    assert.ok(setup && !setup.open);
+    setup.querySelector('summary')?.click();
+    assert.ok(setup.open);
+    const source = setup.querySelector('select');
+    assert.ok(source);
+    for (const [choice, url] of [
+      ['site', 'https://docs.example.org/ui/r/'],
+      ['cdn', pinned],
+      ['official', official],
+    ] as const) {
+      await act(async () => {
+        source.value = choice;
+        source.dispatchEvent(new window.Event('change', { bubbles: true }));
+      });
+      const template = `${url}{name}.json`;
+      assert.equal(
+        setup.querySelector('pre code')?.textContent,
+        `npx shadcn@latest registry add @ui-engine=${template}`,
+      );
+      assert.deepEqual(
+        JSON.parse(setup.querySelector('code[data-language="components.json"]')?.textContent ?? ''),
+        { registries: { '@ui-engine': template } },
+      );
+      assert.ok(host.textContent?.includes(`npx shadcn@latest add ${url}button.json`));
+      assert.ok(host.textContent?.includes('npx shadcn@latest add @ui-engine/button'));
+      assert.ok(host.textContent?.includes('npx shadcn@latest add kingne/ui-engine/button'));
+    }
+    base.href = 'https://docs.example.org/project$(demo)/';
+    await act(async () => {
+      source.value = 'site';
+      source.dispatchEvent(new window.Event('change', { bubbles: true }));
+    });
+    assert.equal(
+      setup.querySelector('pre code')?.textContent,
+      "npx shadcn@latest registry add '@ui-engine=https://docs.example.org/project$(demo)/r/{name}.json'",
+    );
+  } finally {
+    base.remove();
+    await act(async () => root?.unmount());
+    host.remove();
+  }
 });
 
 test('the documentation hydrates the live sample, toggles code and resets only that sample', async () => {
@@ -99,8 +174,6 @@ test('the documentation hydrates the live sample, toggles code and resets only t
   };
   const errors: unknown[] = [];
   let root: Root | undefined;
-  const base = document.head.appendChild(document.createElement('base'));
-  base.href = 'https://docs.example.org/ui/index.html#button';
   try {
     const input = host.querySelector<HTMLInputElement>('.live-frame input');
     assert.ok(input);
@@ -110,23 +183,6 @@ test('the documentation hydrates the live sample, toggles code and resets only t
     assert.deepEqual(errors, []);
     assert.equal(host.querySelector('.live-frame input'), input);
     assert.equal(findButton('shadcn CLI').getAttribute('aria-selected'), 'true');
-    assert.ok(host.textContent?.includes(`npx shadcn@latest add ${registry}button.json`));
-    const github = host.querySelector('#install + div details');
-    assert.ok(github instanceof window.HTMLDetailsElement);
-    assert.equal(github.open, false);
-    github.querySelector('summary')?.click();
-    assert.equal(github.open, true);
-    assert.equal(
-      github.querySelector('code')?.textContent,
-      'npx shadcn@latest add kingne/ui-engine/button',
-    );
-    assert.ok(github.querySelector('button'));
-    await act(async () => findButton('切换到本站地址').click());
-    assert.ok(
-      host.textContent?.includes('npx shadcn@latest add https://docs.example.org/ui/r/button.json'),
-    );
-    await act(async () => findButton('切换到 jsDelivr').click());
-    assert.ok(host.textContent?.includes(`npx shadcn@latest add ${registry}button.json`));
     input.value = 'editing';
     await act(async () => findButton('代码').click());
     assert.equal(findButton('代码').getAttribute('aria-selected'), 'true');
@@ -147,7 +203,6 @@ test('the documentation hydrates the live sample, toggles code and resets only t
     );
     assert.match(host.querySelector('table[aria-label="组件属性"]')?.textContent ?? '', /variant/);
   } finally {
-    base.remove();
     await act(async () => root?.unmount());
     host.remove();
   }

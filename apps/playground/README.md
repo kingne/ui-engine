@@ -1,8 +1,8 @@
 # UI Engine 官网与组件文档
 
-[线上官网](https://ui-engine.kingoldluck.chatgpt.site/)和[文档](https://kingne.github.io/ui-engine/#overview)共用一次构建。[快速开始](https://ui-engine.kingoldluck.chatgpt.site/#guide)默认使用固定版本的 jsDelivr 地址。选择“切换到本站地址”可改用和官网一起部署的 [Registry](https://ui-engine.kingoldluck.chatgpt.site/r/registry.json)。
+[线上官网](https://ui-engine.kingoldluck.chatgpt.site/)和[文档](https://kingne.github.io/ui-engine/#overview)共用一次构建。[快速开始](https://ui-engine.kingoldluck.chatgpt.site/#guide)默认通过 `shadcn registry add` 将官网的 [Registry](https://ui-engine.kingoldluck.chatgpt.site/r/registry.json) 注册为 `@ui-engine`。每个项目注册一次，随后就能用 `npx shadcn@latest add @ui-engine/button` 添加组件。
 
-在安装区域展开“从 GitHub 直接安装”即可复制类似 `npx shadcn@latest add kingne/ui-engine/button` 的命令。这条命令读取 [GitHub 源码](https://github.com/kingne/ui-engine)，不需要配置自定义命名空间。
+组件页的安装区域默认显示按名称添加的命令。展开“首次使用”可以选择官网、固定版本的 jsDelivr 或当前站点。也可以展开“免注册”直接使用条目 URL 或 [GitHub 源码](https://github.com/kingne/ui-engine)。
 
 从工作区根目录运行 `bun install --frozen-lockfile` 和 `bun run dev`。生产构建运行 `bun run build`。如只需生成网站，可执行 `bun run --filter @ui-engine/playground build`。
 
@@ -22,7 +22,8 @@
 仓库的 **Settings → Pages → Source** 选择 **GitHub Actions**。只有部署任务有 Pages 和 OIDC 写权限，无需配置个人访问令牌。在已初始化 shadcn 的独立项目中可以验证安装。
 
 ```sh
-npx shadcn@latest add https://kingne.github.io/ui-engine/r/button.json
+npx shadcn@latest registry add @ui-engine=https://kingne.github.io/ui-engine/r/{name}.json
+npx shadcn@latest add @ui-engine/button
 ```
 
 ## 文档结构
@@ -53,12 +54,14 @@ cd apps/playground
 bun run dev --host 127.0.0.1 --port 5201 --strictPort
 ```
 
-在已初始化 shadcn 的测试应用中运行以下命令。使用本地地址可以验证尚未发布的修改。
+在已初始化 shadcn 的独立测试应用中注册本地地址，验证尚未发布的修改。执行命令时保持开发服务运行。
 
 ```sh
-npx shadcn@latest add http://127.0.0.1:5201/r/button.json
+npx shadcn@latest registry add @ui-engine=http://127.0.0.1:5201/r/{name}.json
+npx shadcn@latest list @ui-engine
+npx shadcn@latest add @ui-engine/button
 ```
 
-自托管完整官网时，保留静态目录下的 `r/` 文件夹。仅需 Registry 时，在根目录运行 `bun run build:registry` 并托管 `dist/registry/r/`。在目标项目的 `components.json` 中将 `registries["@ui-engine"]` 指向对应的完整 URL 模板，保留 `{name}.json` 占位符。
+自托管完整官网时，保留静态目录下的 `r/` 文件夹。[安装面板](src/RegistryInstall.tsx)选择“当前站点”后，注册命令、配置示例和直装 URL 都会保留部署子目录。仅需 Registry 时，在根目录运行 `bun run build:registry` 并托管 `dist/registry/r/`。注册时使用含 `{name}.json` 的完整 URL 模板。CLI 通过模板读取组件及目录 `registry.json`。
 
-官网默认使用 [Registry 包](../../registry/package.json) 对应版本的 jsDelivr 地址。点击“切换到本站地址”可以改用当前站点的 Registry，安装命令和命名空间配置会保留部署子目录。正式发布时，[包内说明](../../registry/README.md)和根目录 README 中的固定版本链接会自动更新。
+`registry add` 会跳过已注册的同名来源。切换来源时直接更新目标项目 `components.json` 中的 `registries["@ui-engine"]`，保留其他配置。正式发布时，[包内说明](../../registry/README.md)和根目录 README 中的固定版本链接会自动更新。

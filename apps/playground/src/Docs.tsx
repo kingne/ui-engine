@@ -1,12 +1,18 @@
-import { TabsList, TabsPanel, TabsTrigger, useTabs } from '@kingne/ui-engine-react';
+import {
+  TabsList,
+  TabsPanel,
+  TabsTrigger,
+  type UseTabsReturn,
+  useTabs,
+} from '@kingne/ui-engine-react';
 import { Button, CodeBlock, Switch } from '@kingne/ui-engine-react/ui';
 import { type ComponentType, useState } from 'react';
-import registryPackage from '../../../registry/package.json';
 import { type ApiProp, ApiTable } from './ApiTable';
 import { type Entry, entries, exampleCode, groups, slug } from './catalog';
 import { Demo } from './examples';
 import { type Accent, AccentPicker } from './Home';
 import { palettes } from './palettes';
+import { RegistryInstall } from './RegistryInstall';
 import { localExampleCode } from './registry-example';
 import { StateExamples } from './StateExamples';
 
@@ -27,26 +33,7 @@ const installers = [
   ...managers.map(({ value }) => ({ value, label: value })),
 ];
 
-const publicRegistry = `https://cdn.jsdelivr.net/npm/${registryPackage.name}@${registryPackage.version}/r/`;
-
-function useInstallation() {
-  const tabs = useTabs({ items: installers });
-  const [registry, setRegistry] = useState(publicRegistry);
-  return { tabs, registry, setRegistry };
-}
-
-function Install({
-  installation,
-  entry,
-}: {
-  installation: ReturnType<typeof useInstallation>;
-  entry?: Entry;
-}) {
-  const { tabs, registry, setRegistry } = installation;
-  const fromCDN = registry === publicRegistry;
-  const name = entry ? slug(entry.name) : 'button';
-  const url = `${registry}${name}.json`;
-  const source = /^[\w:./@%~-]+$/.test(url) ? url : `'${url.replace(/'/g, '%27')}'`;
+function Install({ tabs, entry }: { tabs: UseTabsReturn; entry?: Entry }) {
   return (
     <div>
       <TabsList tabs={tabs} className="doc-tabs flex-wrap gap-x-4 gap-y-0" aria-label="安装方式">
@@ -61,54 +48,7 @@ function Install({
         value="shadcn"
         className="mt-3 space-y-3 text-sm leading-6 text-muted-foreground"
       >
-        {entry ? (
-          <p>
-            完成<a href="#guide">项目初始化</a>后，运行下方命令添加 {entry.name} 和示例依赖。
-          </p>
-        ) : (
-          <>
-            <p>
-              在已有的 Tailwind CSS v4 项目根目录中初始化 shadcn。已有 <code>components.json</code>{' '}
-              时跳过这一步。
-            </p>
-            <CodeBlock language="终端" code="npx shadcn@latest init" />
-            <p>
-              按需添加组件。以<a href="#button">Button</a>为例，运行以下命令。
-            </p>
-          </>
-        )}
-        <CodeBlock language="终端" code={`npx shadcn@latest add ${source}`} />
-        <div className="flex flex-wrap items-center gap-x-3 text-xs">
-          {fromCDN ? `jsDelivr · v${registryPackage.version}` : '本站 Registry'}
-          <button
-            type="button"
-            className="text-action"
-            onClick={() => {
-              if (!fromCDN) return setRegistry(publicRegistry);
-              const base = new URL(document.baseURI);
-              setRegistry(base.origin + new URL('./r/', base).pathname);
-            }}
-          >
-            {fromCDN ? '切换到本站地址' : '切换到 jsDelivr'}
-          </button>
-        </div>
-        <details className="space-y-3">
-          <summary className="cursor-pointer font-medium text-foreground hover:text-primary">
-            从 GitHub 直接安装
-          </summary>
-          <CodeBlock language="终端" code={`npx shadcn@latest add kingne/ui-engine/${name}`} />
-          {!entry && (
-            <>
-              <p>
-                使用 GitHub 仓库名时无需配置 <code>registries</code>。也可以按关键词查找组件。
-              </p>
-              <CodeBlock
-                language="终端"
-                code="npx shadcn@latest search kingne/ui-engine --query date"
-              />
-            </>
-          )}
-        </details>
+        <RegistryInstall entry={entry} />
       </TabsPanel>
       {managers.map(({ value, command }) => (
         <TabsPanel key={value} value={value} tabs={tabs}>
@@ -139,8 +79,8 @@ export function Detail({ entry, docs }: { entry: Entry; docs?: Documentation | u
   const name = entry.name;
   const Sample = docs?.examples[name];
   const tabs = useTabs({ items: views });
-  const installation = useInstallation();
-  const local = installation.tabs.value === 'shadcn';
+  const installation = useTabs({ items: installers });
+  const local = installation.value === 'shadcn';
   const group = groups.find((g) => g.items.includes(entry));
   const code = local ? localExampleCode(entry) : exampleCode(entry);
   const imports = code
@@ -191,7 +131,7 @@ export function Detail({ entry, docs }: { entry: Entry; docs?: Documentation | u
           </TabsPanel>
         </section>
         <h2 id="install">安装</h2>
-        <Install installation={installation} entry={entry} />
+        <Install tabs={installation} entry={entry} />
         <h2 id="usage">使用方法</h2>
         <p>
           {local ? (
@@ -247,7 +187,7 @@ export function Detail({ entry, docs }: { entry: Entry; docs?: Documentation | u
 }
 
 export function Guide() {
-  const installation = useInstallation();
+  const installation = useTabs({ items: installers });
   return (
     <article className="doc-article max-w-3xl">
       <h1>快速开始</h1>
@@ -256,8 +196,8 @@ export function Guide() {
         添加可编辑的组件源码，或安装带有预编译样式的 npm 包。
       </p>
       <h2>选择安装方式</h2>
-      <Install installation={installation} />
-      {installation.tabs.value === 'shadcn' ? (
+      <Install tabs={installation} />
+      {installation.value === 'shadcn' ? (
         <>
           <h2>使用本地组件</h2>
           <p>
@@ -275,24 +215,21 @@ export default function SaveButton() {
   return <Button onClick={() => alert('已保存')}>保存更改</Button>;
 }`}
           />
-          <h2>使用命名空间（可选）</h2>
-          <p>
-            需要经常添加组件时，将 <code>@ui-engine</code> 合并到项目 <code>components.json</code>{' '}
-            的<code>registries</code> 字段，保留原有配置。
-          </p>
+          <h2>查找和添加更多组件</h2>
+          <p>注册一次后，可以列出目录、按关键词搜索并在安装前查看条目。</p>
           <CodeBlock
-            language="components.json"
-            code={JSON.stringify(
-              { registries: { '@ui-engine': `${installation.registry}{name}.json` } },
-              null,
-              2,
-            )}
+            language="终端"
+            code={`npx shadcn@latest list @ui-engine
+npx shadcn@latest search @ui-engine --query date
+npx shadcn@latest view @ui-engine/date-picker`}
           />
           <p>
-            之后可以直接按名称添加组件，例如<a href="#date-picker">日期选择器</a>。
+            一条命令可以添加多个组件。需要先检查文件变更时，加上 <code>--dry-run</code>。
           </p>
-          <CodeBlock language="终端" code="npx shadcn@latest add @ui-engine/date-picker" />
-          <p>命名空间配置跟随上方的安装地址。使用本地开发服务时，安装期间请保持服务运行。</p>
+          <CodeBlock
+            language="终端"
+            code="npx shadcn@latest add @ui-engine/date-picker @ui-engine/checkbox-group"
+          />
         </>
       ) : (
         <>

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { buildRegistry } from '../apps/playground/registry';
 import { entries, slug } from '../apps/playground/src/catalog';
 import reactPackage from '../packages/react/package.json';
+import registryPackage from '../registry/package.json';
 
 const output = buildRegistry();
 
@@ -44,15 +45,25 @@ test('the public index exposes each document and matches its standalone manifest
 test('GitHub can install the same source files as the hosted registry without a build', () => {
   const github = JSON.parse(readFileSync('registry.json', 'utf8'));
   const hosted = JSON.parse(output.get('registry.json') ?? '{}');
-  assert.deepEqual(
-    github.items,
-    hosted.items,
-    'Run bun run registry:sync after changing the registry',
-  );
+  assert.deepEqual(github, hosted, 'Run bun run registry:sync after changing the registry');
+  assert.equal(hosted.homepage, 'https://ui-engine.kingoldluck.chatgpt.site/');
   for (const entry of github.items) {
     for (const file of item(entry.name).files) {
       assert.equal(readFileSync(file.path, 'utf8'), file.content, `${entry.name}: ${file.path}`);
     }
+  }
+});
+
+test('published setup commands register the hosted and pinned item templates', () => {
+  const index = JSON.parse(output.get('r/registry.json') ?? '{}');
+  const pinned = `https://cdn.jsdelivr.net/npm/${registryPackage.name}@${registryPackage.version}/`;
+  for (const path of ['README.md', 'registry/README.md']) {
+    const docs = readFileSync(path, 'utf8');
+    for (const base of [index.homepage, pinned]) {
+      const command = `npx shadcn@latest registry add @${index.name}=${base}r/{name}.json`;
+      assert.ok(docs.includes(command), `${path} must include ${command}`);
+    }
+    assert.ok(docs.includes(`npx shadcn@latest add @${index.name}/button`), path);
   }
 });
 

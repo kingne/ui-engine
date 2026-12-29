@@ -95,7 +95,7 @@ export function buildRegistry() {
   const index = JSON.stringify({
     $schema: `${schema}/registry.json`,
     name: 'ui-engine',
-    homepage: `https://www.npmjs.com/package/${registryPackage.name}`,
+    homepage: registryPackage.homepage,
     items,
   });
   output.set('registry.json', index);

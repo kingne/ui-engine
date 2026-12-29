@@ -4,12 +4,20 @@
 
 React 19 组件库，包含无样式组件与 Hook、可复制的 Tailwind CSS v4 源码，以及可直接安装的 ESM 包。
 
-## 从 GitHub 直接安装
+## 使用 shadcn 添加组件
 
-在已初始化 shadcn 的 React 19 和 Tailwind CSS v4 项目中执行以下命令。首次使用 shadcn 时，先运行 `npx shadcn@latest init`。
+在 React 19、React DOM 19 和 Tailwind CSS v4 项目根目录中操作。如果还没有 `components.json`，先运行 `npx shadcn@latest init`。
+
+**每个项目注册一次**。按 [shadcn 自定义 Registry 文档](https://ui.shadcn.com/docs/registry/getting-started) 将官网的条目地址模板写入 `components.json`。保留命令里的 `{name}`。
 
 ```sh
-npx shadcn@latest add kingne/ui-engine/button
+npx shadcn@latest registry add @ui-engine=https://ui-engine.kingoldluck.chatgpt.site/r/{name}.json
+```
+
+**之后按名称添加组件**。例如安装 Button。
+
+```sh
+npx shadcn@latest add @ui-engine/button
 ```
 
 ```tsx
@@ -20,7 +28,20 @@ export function SaveButton() {
 }
 ```
 
-CLI 直接读取仓库根目录的 [registry.json](registry.json)。无需克隆仓库，也无需添加 `registries` 配置。组件写入 `aliases.ui` 下的 `ui-engine/`，自定义了别名时请调整示例导入。
+CLI 将源码和示例需要的文件写入 `aliases.ui` 下的 `ui-engine/`，按需安装 `@kingne/ui-engine-react`。自定义了别名时请调整示例导入。样式沿用项目的 shadcn 主题，组件会自动引入需要的动画 CSS。
+
+注册完成后可以查询[组件目录](https://ui-engine.kingoldluck.chatgpt.site/r/registry.json)、查看条目或一次添加多个组件。安装前可用 `--dry-run` 预览文件变更。
+
+```sh
+npx shadcn@latest list @ui-engine
+npx shadcn@latest search @ui-engine --query date
+npx shadcn@latest view @ui-engine/date-picker
+npx shadcn@latest add @ui-engine/dialog @ui-engine/date-time-range-picker
+```
+
+### 从 GitHub 直接安装
+
+也可以直接读取仓库的 [registry.json](registry.json)。这种方式无需添加 `registries` 配置。
 
 ```sh
 npx shadcn@latest list kingne/ui-engine
@@ -29,7 +50,7 @@ npx shadcn@latest view kingne/ui-engine/date-picker
 npx shadcn@latest add kingne/ui-engine/dialog kingne/ui-engine/date-time-range-picker
 ```
 
-默认安装仓库默认分支上的版本。需要固定版本时可在组件地址后加 `#` 和完整提交 SHA，详见 [shadcn GitHub Registry](https://ui.shadcn.com/docs/registry/github)。
+CLI 从仓库的默认分支读取源码。需要固定版本时可在组件地址后加 `#` 和完整提交 SHA，详见 [shadcn GitHub Registry](https://ui.shadcn.com/docs/registry/github)。
 
 ## 本地开发
 
@@ -63,28 +84,15 @@ bun run dev
 
 ## 安装到其他 React 19 项目
 
-### 用 jsDelivr 安装指定版本
+### 切换 Registry 来源或固定版本
 
-适用于已配置 React 19、React DOM 19 和 Tailwind CSS v4 的应用。官网的组件页提供可复制的安装命令。以下命令通过 jsDelivr 读取 [Registry 包](https://www.npmjs.com/package/@kingne/ui-engine-registry)，在目标应用根目录执行即可。如果已有 shadcn 的 `components.json`，跳过第一行。
+官网地址跟随站点部署更新。需要固定 [Registry 包](https://www.npmjs.com/package/@kingne/ui-engine-registry) 版本时，首次注册可选用 jsDelivr 模板。
 
 ```sh
-npx shadcn@latest init
-npx shadcn@latest add https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.5/r/button.json
+npx shadcn@latest registry add @ui-engine=https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.5/r/{name}.json
 ```
 
-```tsx
-'use client';
-
-import { Button } from '@/components/ui/ui-engine/button';
-
-export function SaveButton() {
-  return <Button type="submit">保存</Button>;
-}
-```
-
-CLI 将组件、依赖的本地文件和文档基础示例需要的其他部件放入 `aliases.ui` 对应的 `ui-engine/` 子目录。如果调整过 UI 目录别名，请同步修改示例导入。交互组件按需安装 `@kingne/ui-engine-react`。样式使用项目现有的 shadcn 主题，默认动画由组件引入本地 CSS，无需再引入预编译样式。
-
-需要按名称搜索或安装时，将以下条目合并到应用的 `components.json`。保留已有的其他注册源。
+**已注册的项目**再次运行 `registry add` 会跳过同名来源。切换或升级时，直接修改 [components.json](https://ui.shadcn.com/docs/components-json#registries) 中的 `registries["@ui-engine"]`，保留其他配置。下面仅展示要合并的字段。
 
 ```json
 {
@@ -94,12 +102,13 @@ CLI 将组件、依赖的本地文件和文档基础示例需要的其他部件�
 }
 ```
 
+临时安装单个组件时也可以直接指定 URL，无需改变现有来源。
+
 ```sh
-npx shadcn@latest search @ui-engine -q date
-npx shadcn@latest add @ui-engine/date-time-range-picker @ui-engine/checkbox-group
+npx shadcn@latest add https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.5/r/button.json
 ```
 
-[Registry 索引](https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.5/r/registry.json)覆盖组件目录和可选的 `animated-tabs-indicator`。用 `--dry-run` 预览变更，更新前检查本地定制过的文件。自托管时可在组件页选择“切换到本站地址”，详见[官网开发文档](apps/playground/README.md)。
+[固定版本的目录](https://cdn.jsdelivr.net/npm/@kingne/ui-engine-registry@0.0.5/r/registry.json)覆盖组件和可选的 `animated-tabs-indicator`。自托管时在组件页展开“首次使用”，选择“当前站点”，详见[官网开发文档](apps/playground/README.md)。
 
 ### 通过 npm 使用预编译组件
 
