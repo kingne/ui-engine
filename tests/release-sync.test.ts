@@ -8,16 +8,18 @@ import { join, resolve } from 'node:path';
 interface Job {
   needs: string | string[];
   if?: string;
+  strategy?: { 'fail-fast': boolean; matrix: { source: string[] } };
+  'continue-on-error'?: boolean;
   permissions?: Record<string, string>;
   outputs?: Record<string, string>;
   steps: { id?: string; run?: string; if?: string; env?: Record<string, string> }[];
 }
 
 const { jobs } = Bun.YAML.parse(readFileSync('.github/workflows/publish-npm.yml', 'utf8')) as {
-  jobs: { publish: Job; availability: Job; sync: Job; deploy: Job; release: Job };
+  jobs: { publish: Job; availability: Job; sync: Job; deploy: Job; shadcn: Job; release: Job };
 };
 
-test('only a verified stable tag and a successful Pages run can reach GitHub Release', () => {
+test('only a verified stable tag can trigger version sync and deployment', () => {
   assert.equal(jobs.publish.needs, 'verify');
   const publish = jobs.publish.if ?? '';
   assert.match(publish, /github.repository == 'kingne\/ui-engine'/);
@@ -40,7 +42,24 @@ test('only a verified stable tag and a successful Pages run can reach GitHub Rel
   assert.match(jobs.deploy.steps[0]?.env?.SYNC_SHA ?? '', /needs\.sync\.outputs\.sha/);
   assert.match(jobs.deploy.steps[0]?.env?.CHANGED ?? '', /needs\.sync\.outputs\.changed/);
   assert.deepEqual(jobs.deploy.permissions, { actions: 'write' });
-  assert.equal(jobs.release.needs, 'deploy');
+});
+
+test('GitHub Release requires both public shadcn installations after successful deployment', () => {
+  const cli = jobs.shadcn;
+  assert.equal(cli.needs, 'deploy');
+  assert.equal(cli.if, undefined);
+  assert.deepEqual(cli.permissions, { contents: 'read' });
+  assert.deepEqual(cli.strategy, {
+    'fail-fast': false,
+    matrix: { source: ['website', 'jsdelivr'] },
+  });
+  assert.equal(cli['continue-on-error'], undefined);
+  const check = cli.steps.at(-1);
+  assert.equal(check?.run, 'bun run release:shadcn "$RELEASE_TAG" "$REGISTRY_SOURCE"');
+  assert.match(check?.env?.REGISTRY_SOURCE ?? '', /^\$\{\{ matrix\.source \}\}$/);
+  assert.equal(check?.if, undefined);
+  assert.ok(check && !('continue-on-error' in check));
+  assert.equal(jobs.release.needs, 'shadcn');
   assert.equal(jobs.release.if, undefined);
   assert.deepEqual(jobs.release.permissions, { contents: 'write' });
   assert.equal(jobs.release.steps.at(-1)?.run, 'bun scripts/github-release.ts "$RELEASE_TAG"');

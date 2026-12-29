@@ -1792,13 +1792,29 @@ git push origin v1.2.3
 2. 正式版在校验通过后检出最新 `main`，确认分支已包含标签提交，执行 `bun run release:prepare "$RELEASE_TAG" --sync-main`。机器人只提交四个包的版本、`CORE_VERSION`、锁文件、Registry 索引和安装文档。有更高版本时拒绝回退。
 3. 机器人推送成功后，显式调度 [Pages 工作流](.github/workflows/pages.yml)部署 `main`。这是因为 [GitHub 的工作流触发规则](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)会阻止内置令牌的普通推送再次启动工作流。发布任务跟踪[调度返回的运行编号](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event)，核对分支和同步提交，等待构建、部署和两个公网入口的线上检查全部成功。若版本文件已同步，直接检查该提交最近的 Pages 运行，跳过再次提交和部署。
 
+### 部署后的 shadcn CLI 安装验证
+
+正式版的 Pages 部署验证成功后，[发布工作流](.github/workflows/publish-npm.yml)并行检查官网和本次标签固定版本的 jsDelivr。每个任务只有仓库读取权限，使用独立的临时项目和 shadcn CLI 4.24.1。普通 `main` 部署保持原有流程。
+
+1. [验证脚本](scripts/verify-shadcn.ts)准备 React 19、Tailwind CSS v4 和 TypeScript，注册两次 `@ui-engine`，检查原有别名和其他 Registry 配置是否保留。
+2. 通过 `list`、`search` 和 `view` 检查目录、日期搜索结果和条目声明的 React 依赖版本。
+3. 用 `add` 安装 Button 和 DateTimeRangePicker，检查样式文件和实际安装的 Core、DOM、React 版本，再用项目自己的 `tsc` 编译示例，并用 React 服务端渲染验证两个组件的输出。
+
+本地复查当前已发布的正式版时，在仓库根目录执行以下命令。官网始终跟随最近部署的版本，验证历史版本时只运行 jsDelivr 检查，并将标签换成目标版本。
+
+```sh
+tag=$(node -p "'v' + require('./registry/package.json').version")
+bun run release:shadcn "$tag" website
+bun run release:shadcn "$tag" jsdelivr
+```
+
 ### GitHub Release 与更新日志
 
-官网验证通过后，[发布脚本](scripts/github-release.ts)用本次正式版本的标签创建 [GitHub Release](https://github.com/kingne/ui-engine/releases)。它会核对标签仍指向发包提交，并通过 [GitHub CLI](https://cli.github.com/manual/gh_release_create) 的 `--verify-tag` 要求标签已存在。普通 `main` 推送、手动演练和预发布版都不会创建 Release。
+两种来源的安装检查都通过后，[发布脚本](scripts/github-release.ts)用本次正式版本的标签创建 [GitHub Release](https://github.com/kingne/ui-engine/releases)。它会核对标签仍指向发包提交，并通过 [GitHub CLI](https://cli.github.com/manual/gh_release_create) 的 `--verify-tag` 要求标签已存在。普通 `main` 推送、手动演练和预发布版都不会创建 Release。
 
 更新日志包含组件文档、本版 npm 和 Registry 链接，以及 GitHub 自动生成的发布说明。脚本从上一个已合入的正式标签开始，补充最多 100 条主线非合并提交的摘要，略过机器人同步版本的提交。首次发布从仓库起点计算。
 
 - **避免重复创建**时，按标签检查所有分页中的 Release 和草稿，保留已有内容。查询失败会中止。若创建时发生并发冲突，只有再次查到同一标签的 Release 才视为成功。
-- **重试失败的任务**时，在原发布记录选择 **Re-run failed jobs**。公网校验、同步、部署及 Release 创建在独立任务中执行，重试后续任务不会重新发包。若同步期间 `main` 有新提交，普通推送会拒绝覆盖，重试时从最新 `main` 重新生成。若复用的 Pages 记录缺失或失败，先为对应的 `main` 提交运行或重试 Pages，再重试发布中的失败任务。
+- **重试失败的任务**时，在原发布记录选择 **Re-run failed jobs**。任一来源安装失败时，另一来源会继续完成检查，Release 暂停创建。重试安装检查不会重新发包或部署。若同步期间 `main` 有新提交，普通推送会拒绝覆盖，重试时从最新 `main` 重新生成。若复用的 Pages 记录缺失或失败，先为对应的 `main` 提交运行或重试 Pages，再重试发布中的失败任务。
 - **恢复部分发布**时，只跳过版本和内容校验值都相同的包。同版本内容冲突或渠道已有更高版本时会停止。需要修改已发布内容时使用新版本。
 - **发布权限**由四个包各自的 [npm 可信发布](https://docs.npmjs.com/trusted-publishers/) 配置授予，均绑定到 `kingne/ui-engine`、`publish-npm.yml` 和 GitHub 的 `npm` 环境。该环境只允许 `v*.*.*` 标签。只有发布任务拥有 OIDC 写权限，无需长期 npm 令牌。

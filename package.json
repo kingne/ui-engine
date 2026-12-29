@@ -19,6 +19,7 @@
     "registry:sync": "bun scripts/sync-registry.ts",
     "release:prepare": "bun scripts/prepare-release.ts",
     "release:verify": "bun scripts/verify-release.ts",
+    "release:shadcn": "bun scripts/verify-shadcn.ts",
     "test:registry": "bun run build:registry && bun scripts/test-registry.ts",
     "test:package": "bun run build:lib && bun scripts/test-package.ts"
   },
