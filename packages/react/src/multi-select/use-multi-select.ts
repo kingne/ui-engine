@@ -8,6 +8,7 @@ import {
 } from '../checkbox-group';
 import { type UsePopoverOptions, usePopover } from '../popover';
 import { useField, useFieldState } from '../use-field';
+import { useFilteredItems } from '../use-option-index';
 
 export interface MultiSelectItem extends CheckboxGroupOption {
   label: string;
@@ -41,13 +42,7 @@ export function useMultiSelect<Item extends MultiSelectItem>(options: UseMultiSe
 
   const search = useFieldState('');
   const query = useField(search);
-  const term = query.trim();
-  const lower = term.toLowerCase();
-  const filteredItems = term
-    ? items.filter((item) =>
-        filter ? filter(item, term) : item.label.toLowerCase().includes(lower),
-      )
-    : items;
+  const filteredItems = useFilteredItems(items, query, filter);
   const selected = items.filter((item) => group.isChecked(item.value));
 
   // A controlled parent may decline a close request. Clear the query only after closing.

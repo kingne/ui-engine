@@ -1,8 +1,7 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useId, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useId, useState } from 'react';
+import { useControllableField } from '../use-field';
 
 export type UsePopoverOptions = { disabled?: boolean } & (
   | { open: boolean; defaultOpen?: never; onOpenChange: (next: boolean) => void }
@@ -13,24 +12,17 @@ export function usePopover(options: UsePopoverOptions = {}) {
   const { open: controlled, defaultOpen = false, disabled = false, onOpenChange } = options;
   const id = useId();
   const [trigger, registerTrigger] = useState<HTMLButtonElement | null>(null);
-  const [field] = useState(() => (controlled === undefined ? new Field(defaultOpen) : null));
-  const subscribe = useFieldSubscription(field);
-
-  function read() {
-    if (field && controlled === undefined) return field.get();
-    if (!field && controlled !== undefined) return controlled;
-    throw new Error(
-      'usePopover cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
-
-  const open = useSyncExternalStore(subscribe, read, read);
+  const {
+    value: open,
+    read,
+    local,
+  } = useControllableField('usePopover', controlled, () => defaultOpen);
 
   function request(value?: boolean) {
     const current = read();
     const next = value ?? !current;
     if ((next && disabled) || next === current) return;
-    field?.set(next);
+    local?.field.set(next);
     onOpenChange?.(next);
   }
 

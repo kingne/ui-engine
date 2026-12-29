@@ -1,9 +1,8 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { useLayoutEffect } from 'react';
 import type { CheckboxState } from '../checkbox';
-import { useFieldSubscription } from '../use-field';
+import { useControllableField } from '../use-field';
 
 export interface CheckboxGroupOption {
   value: string;
@@ -44,22 +43,16 @@ export function useCheckboxGroupState<Item extends CheckboxGroupOption>(
     form,
     onValueChange,
   } = options;
-  const [local] = useState(() => {
-    if (controlled !== undefined) return null;
-    const initial = [...defaultValue];
-    return { field: new Field<readonly string[]>(initial), initial };
-  });
-  const subscribe = useFieldSubscription(local?.field ?? null);
+  const {
+    value: current,
+    read,
+    local,
+  } = useControllableField<readonly string[]>(
+    scope === 'page' ? 'useRowSelection' : 'useCheckboxGroup',
+    controlled,
+    () => [...defaultValue],
+  );
 
-  function read() {
-    if (local && controlled === undefined) return local.field.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error(
-      `${scope === 'page' ? 'useRowSelection' : 'useCheckboxGroup'} cannot switch between controlled and uncontrolled modes while mounted`,
-    );
-  }
-
-  const current = useSyncExternalStore(subscribe, read, read);
   const selected = new Set(current);
   const keys = new Set<string>();
   const enabled = new Set<string>();

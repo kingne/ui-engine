@@ -1,6 +1,12 @@
 import { test } from 'bun:test';
 import assert from 'node:assert/strict';
-import { AsyncField, CancelledError, Field, type Listener, TimeoutError } from '@kingne/ui-engine-core';
+import {
+  AsyncField,
+  CancelledError,
+  Field,
+  type Listener,
+  TimeoutError,
+} from '@kingne/ui-engine-core';
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -72,6 +78,46 @@ test('unsubscribe immediately and subscribe next time', () => {
   f.set(1);
   f.set(2);
   assert.deepEqual(hits, ['A', 'C']);
+});
+
+test('clearing and reusing a Field during notification starts a new listener group', () => {
+  const field = new Field(0);
+  const hits: number[] = [];
+  const log = () => {
+    hits.push(field.get());
+    return undefined;
+  };
+  field.subscribe(() => {
+    if (field.get() !== 3) return;
+    field.clearListeners();
+    field.subscribe(log);
+  });
+  const off = field.subscribe(log);
+  field.set(1);
+  field.set(2);
+  field.set(3);
+  off();
+  field.set(4);
+  assert.deepEqual(hits, [1, 2, 4]);
+});
+
+test('new subscriptions survive a failed notification and start on the next write', () => {
+  const field = new Field(0);
+  const hits: number[] = [];
+  const stop = field.subscribe(() => {
+    field.subscribe(() => {
+      hits.push(field.get());
+    });
+  });
+  const fail = field.subscribe(() => {
+    throw new Error('stop here');
+  });
+  assert.throws(() => field.set(1), /stop here/);
+  stop();
+  fail();
+  field.set(2);
+  field.set(3);
+  assert.deepEqual(hits, [2, 3]);
 });
 
 test('sync fail fast, no rollback, guard recovers', () => {

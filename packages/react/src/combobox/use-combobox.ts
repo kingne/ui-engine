@@ -3,6 +3,7 @@
 import { useLayoutEffect } from 'react';
 import { type SelectItem, type UseSelectOptions, useSelectState } from '../select/use-select';
 import { useField, useFieldState } from '../use-field';
+import { useFilteredItems } from '../use-option-index';
 
 export type ComboboxItem = SelectItem;
 
@@ -17,13 +18,7 @@ export function useCombobox<Item extends ComboboxItem>(options: UseComboboxOptio
   // null shows the selected label. An empty string is an edit that shows every option.
   const search = useFieldState<string | null>(null);
   const query = useField(search);
-  const term = query?.trim() ?? '';
-  const lower = term.toLowerCase();
-  const filteredItems = term
-    ? items.filter((item) =>
-        filter ? filter(item, term) : item.label.toLowerCase().includes(lower),
-      )
-    : items;
+  const filteredItems = useFilteredItems(items, query ?? '', filter);
   const select = useSelectState<HTMLInputElement>(options, filteredItems, id);
   const { type, ...attributes } = select.triggerAttributes;
 

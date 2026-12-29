@@ -127,6 +127,38 @@ test('filtering keeps selection and form data until confirmation, Escape and Tab
   assert.deepEqual(log, ['c']);
 });
 
+test('moving the highlight reuses search results until the query, items or filter change', async () => {
+  let calls = 0;
+  function matches(item: (typeof items)[number], term: string) {
+    calls++;
+    return item.label.toLowerCase().includes(term);
+  }
+  await render(<Combobox aria-label="Choice" items={items} filter={matches} />);
+  const input = host.querySelector('input');
+  assert.ok(input);
+  await act(async () => input.focus());
+  await edit(input, 'a');
+  const afterSearch = calls;
+  assert.ok(afterSearch > 0);
+  await key('ArrowDown');
+  assert.equal(host.querySelector('[data-active]')?.textContent, 'Gamma');
+  await key('ArrowUp');
+  assert.equal(host.querySelector('[data-active]')?.textContent, 'Alpha');
+  assert.equal(calls, afterSearch);
+
+  const updated = [...items, { value: 'd', label: 'Delta' }];
+  await render(<Combobox aria-label="Choice" items={updated} filter={matches} />);
+  await key('End');
+  assert.equal(host.querySelector('[data-active]')?.textContent, 'Delta');
+  await edit(input, 'et');
+  assert.equal(host.querySelector('[role=listbox]')?.textContent, 'Beta');
+  assert.equal(input.hasAttribute('aria-activedescendant'), false);
+  await render(
+    <Combobox aria-label="Choice" items={updated} filter={(item) => item.value === 'c'} />,
+  );
+  assert.equal(host.querySelector('[data-active]')?.textContent, 'Gamma');
+});
+
 test('navigation wraps, skips disabled results and preserves native editing keys', async () => {
   await render(<Combobox aria-label="Choice" items={items} />);
   const input = host.querySelector('input');

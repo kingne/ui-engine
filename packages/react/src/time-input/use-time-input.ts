@@ -1,8 +1,7 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useCallback, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useCallback } from 'react';
+import { useControllableField } from '../use-field';
 
 export type UseTimeInputOptions = {
   min?: string;
@@ -45,18 +44,12 @@ export function useTimeInputState(options: UseTimeInputOptions) {
   } = options;
   validateTimeLimits(min, max, step);
 
-  const [local] = useState(() =>
-    controlled === undefined ? { field: new Field(defaultValue), initial: defaultValue } : null,
+  const { value, read, local } = useControllableField(
+    'useTimeInput',
+    controlled,
+    () => defaultValue,
   );
-  const subscribe = useFieldSubscription(local?.field ?? null);
-  function read() {
-    if (local && controlled === undefined) return local.field.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error(
-      'useTimeInput cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
-  const value = useSyncExternalStore(subscribe, read, read);
+
   if (value !== '' && !isTime(value))
     throw new RangeError('TimeInput value must be a valid time or an empty string');
 

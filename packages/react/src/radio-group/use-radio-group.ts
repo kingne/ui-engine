@@ -1,8 +1,8 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useCallback, useLayoutEffect, useRef } from 'react';
+import { useControllableField } from '../use-field';
+import { useOptionIndex } from '../use-option-index';
 
 export interface RadioGroupOption {
   value: string;
@@ -31,32 +31,16 @@ export function useRadioGroup<Item extends RadioGroupOption>(options: UseRadioGr
     defaultValue = null,
     onValueChange,
   } = options;
-  const [local] = useState(() =>
-    controlled === undefined
-      ? { field: new Field<string | null>(defaultValue), initial: defaultValue }
-      : null,
-  );
-  const subscribe = useFieldSubscription(local?.field ?? null);
+  const {
+    value: current,
+    read,
+    local,
+  } = useControllableField<string | null>('useRadioGroup', controlled, () => defaultValue);
 
-  function read() {
-    if (local && controlled === undefined) return local.field.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error(
-      'useRadioGroup cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
+  const { positions, enabled, isEnabled } = useOptionIndex('radio', items);
 
-  const availability = new Map<string, boolean>();
-  const enabled: string[] = [];
-  for (const item of items) {
-    if (availability.has(item.value)) throw new Error(`Duplicate radio value: ${item.value}`);
-    availability.set(item.value, !item.disabled);
-    if (!item.disabled) enabled.push(item.value);
-  }
-
-  const current = useSyncExternalStore(subscribe, read, read);
   function availableValue(key: string | null) {
-    return key !== null && availability.get(key) ? key : null;
+    return key !== null && isEnabled(key) ? key : null;
   }
 
   const value = availableValue(current);
@@ -78,21 +62,21 @@ export function useRadioGroup<Item extends RadioGroupOption>(options: UseRadioGr
     committed.current = value;
     if (local && current !== value) local.field.set(value);
     const previous = focused.current;
-    if (previous === null || (!disabled && availability.get(previous))) return;
+    if (previous === null || (!disabled && isEnabled(previous))) return;
     focused.current = null;
     if (!disabled && tabStop !== undefined) inputs.current.get(tabStop)?.focus();
   });
 
   function select(next: string) {
-    if (disabled || !availability.get(next) || read() === next) return;
+    if (disabled || !isEnabled(next) || read() === next) return;
     local?.field.set(next);
     onValueChange?.(next);
   }
 
   function targetForKey(from: string, key: string, rtl = false) {
     if (disabled) return;
-    const index = enabled.indexOf(from);
-    if (index < 0) return;
+    const index = positions.get(from);
+    if (index === undefined) return;
     if (key === 'Home') return enabled[0];
     if (key === 'End') return enabled[enabled.length - 1];
     if (key === 'ArrowUp' || key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
@@ -104,7 +88,7 @@ export function useRadioGroup<Item extends RadioGroupOption>(options: UseRadioGr
   }
 
   function getItemAttributes(key: string) {
-    const unavailable = disabled || !availability.get(key);
+    const unavailable = disabled || !isEnabled(key);
     return {
       type: 'radio',
       name,

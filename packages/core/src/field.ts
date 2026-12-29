@@ -16,8 +16,6 @@ type Entry = {
   active: boolean;
 };
 
-const EMPTY: readonly Entry[] = [];
-
 function requireSync(value: unknown): void {
   if (value != null && typeof (value as { then?: unknown }).then === 'function') {
     throw new TypeError('Field requires synchronous values and callbacks');
@@ -26,7 +24,8 @@ function requireSync(value: unknown): void {
 
 export class Field<T> implements WritableField<T> {
   #value: T;
-  #entries: readonly Entry[] = EMPTY;
+  #entries: Set<Entry> | undefined;
+  #snapshot: readonly Entry[] | undefined;
   #busy = false;
 
   constructor(initial: T) {
@@ -70,22 +69,28 @@ export class Field<T> implements WritableField<T> {
 
   subscribe(listener: Listener): () => void {
     const entry: Entry = { run: listener, active: true };
-    this.#entries = [...this.#entries, entry];
+    this.#entries ??= new Set();
+    this.#entries.add(entry);
+    this.#snapshot = undefined;
 
     return () => {
-      if (!entry.active) return;
+      if (!this.#entries?.delete(entry)) return;
       entry.active = false;
-      this.#entries = this.#entries.filter((item) => item !== entry);
+      this.#snapshot = undefined;
     };
   }
 
   clearListeners(): void {
+    if (!this.#entries) return;
     for (const entry of this.#entries) entry.active = false;
-    this.#entries = EMPTY;
+    this.#entries = undefined;
+    this.#snapshot = undefined;
   }
 
   #notify(): void {
-    for (const { run, active } of this.#entries) {
+    // Freeze membership for this pass. Cancellations still affect the shared entries.
+    this.#snapshot ??= this.#entries ? [...this.#entries] : [];
+    for (const { run, active } of this.#snapshot) {
       if (active) requireSync(run());
     }
   }

@@ -1,7 +1,6 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { useLayoutEffect } from 'react';
 import { type UseDatePickerOptions, useDatePicker } from '../date-picker';
 import {
   formatTime,
@@ -13,7 +12,7 @@ import {
   toSeconds,
 } from '../time-picker/time-slots';
 import { useTimeColumns } from '../time-picker/use-time-columns';
-import { useField, useFieldState, useFieldSubscription } from '../use-field';
+import { useControllableField, useField, useFieldState } from '../use-field';
 import { dateTimeLimits, isDateTime } from './date-time';
 
 export type UseDateTimePickerOptions = UseDatePickerOptions & {
@@ -40,18 +39,12 @@ export function useDateTimePicker(options: UseDateTimePickerOptions = {}) {
     readOnly = false,
     ...calendarOptions
   } = options;
-  const [local] = useState(() =>
-    controlled === undefined ? { initial: defaultValue, field: new Field(defaultValue) } : null,
+  const { value, read, local } = useControllableField(
+    'useDateTimePicker',
+    controlled,
+    () => defaultValue,
   );
-  const subscribe = useFieldSubscription(local?.field ?? null);
-  function read() {
-    if (local && controlled === undefined) return local.field.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error(
-      'useDateTimePicker cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
-  const value = useSyncExternalStore(subscribe, read, read);
+
   if (value !== '' && !isDateTime(value)) {
     throw new RangeError(
       'DateTimePicker requires YYYY-MM-DDTHH:mm, YYYY-MM-DDTHH:mm:ss or an empty string',

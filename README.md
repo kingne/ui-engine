@@ -48,6 +48,8 @@ bun run dev
 
 ## 组件目录
 
+**大列表用法**　当选项未变化时，尽量复用 `items` 和搜索用的 `filter` 函数。选项顺序、标签或禁用状态变化时传入新数组，例如 `items.map(item => item.value === key ? { ...item, disabled: true } : item)`。过滤函数只根据输入计算匹配结果，过滤规则变化时传入新函数。参见[选项、搜索和键盘导航](ARCHITECTURE.md#选项搜索和键盘导航)。
+
 | 分类 | 组件与 Hook |
 |---|---|
 | 基础组件 | Button、Badge、Avatar、Card、Separator、Toggle、ButtonGroup、Kbd、Typography、ToggleGroup |
@@ -1730,6 +1732,8 @@ bun run test:registry
 ```
 
 运行时测试由 Bun 自动发现，编译期反例在 [tests/contracts.ts](tests/contracts.ts) 中，由 typecheck 检查。
+
+运行 `bun run bench` 可以对比 [Field、Tabs 和 ToggleGroup 的性能](benchmarks/state.tsx)。Bun 编译工作区源码，Node 使用生产版 React 执行，每项预热 3 次后取 11 次的中位数。Tabs 测量一次建索引和一轮连续方向键目标查找，ToggleGroup 测量完整的服务端渲染。浏览器布局、绘制和真实按键延迟需单独测量。请在同一机器和 Node 版本下比较，耗时不作为 CI 的固定阈值。
 
 组件目录、依赖或安装路径发生变化后，运行 `bun run registry:sync`，将根目录的 `registry.json` 与源码一起提交。运行 `npx shadcn@latest registry validate ./registry.json` 检查文件引用。
 

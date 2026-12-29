@@ -13,7 +13,7 @@
 | 清理有归属 | 订阅者移除自己的监听器。任务、定时器、动画帧和 DOM 绑定的拥有者负责清理。让注册与清理在同一作用域内可见。 |
 | 优先在调用处组合 | 当几行显式、类型安全的代码就能组合已有能力时，将逻辑保留在调用处，允许少量易读的重复。只有多个真实场景反复需要相同的行为和生命周期管理，且执行时机、异常传播和清理规则一致时，才提取公共抽象。 |
 
-局部可读不要求把所有代码写进一个函数。例如 [useFieldSubscription](packages/react/src/use-field.ts) 可以封装稳定的订阅适配，而 [useToggle](packages/react/src/toggle/use-toggle.ts) 仍然清楚地展示了禁用检查、读取最新状态、忽略同值、内部提交和外部回调的顺序。
+例如，排查“点击后为什么没有选中”时，从 [Toggle 的事件入口](packages/react/src/toggle/toggle.tsx) 检查事件是否被取消，再看 [useToggle 的 request](packages/react/src/toggle/use-toggle.ts) 是否禁用、是否同值、谁持有状态，以及何时调用父组件。需要追踪订阅时再进入 [React 适配模块](packages/react/src/use-field.ts)。
 
 例如，读取多个 Field 的最新值时，用普通函数逐个调用 `get()`。需要等每个来源都通知过一次再执行回调时，用 [subscribeAll](packages/core/src/subscribe-all.ts)。只有消费者需要保留上一轮的完整快照时，才在调用处用一个 Field 保存它，并由订阅者负责退订。
 
@@ -82,7 +82,37 @@
 
 - **局部状态**由组件实例持有。仅调用 `useFieldState(initial)` 不会订阅。把 `useField(field)` 放在实际需要渲染该值的组件里。
 - **共享状态**可以像 [mute.ts](apps/playground/src/mute.ts) 一样在组件外创建。[原生 DOM](apps/playground/src/bind-mute-button.ts) 与 [React](apps/playground/src/SharedField.tsx) 直接使用同一个实例。消费者卸载时只退订，不能清空其他消费者的监听器。SSR 中的用户状态按请求隔离，服务端和 hydration 的初始快照保持一致。
-- **受控状态**由外部 props 决定，`false` 是有效值。动作只发送变更请求，父组件可以拒绝。避免通过 effect 把 props 镜像到内部 Field。非受控模式只初始化一次默认值，连续动作从 Field 读取最新值。沿用 Toggle 的互斥参数和挂载期间禁止切换模式的约定。
+- **受控状态**由外部 props 决定，只有 `undefined` 表示没有传入受控值。类型允许时，`false`、`0`、`''` 和 `null` 都是有效值。动作只发送变更请求，父组件可以拒绝。避免通过 Effect 把 props 镜像到内部 Field。沿用 Toggle 的互斥参数和挂载期间禁止切换模式的约定。
+
+### 一个值由谁提交
+
+支持受控与非受控两种用法时，复用内部 [useControllableField](packages/react/src/use-field.ts)。它负责确定所有者、惰性初始化和 React 订阅。**组件自己决定能否变更、如何比较、提交什么以及何时通知。**
+
+```ts
+const { value: pressed, read, local } = useControllableField(
+  'useToggle', pressedProp, () => defaultPressed,
+);
+
+function request(next?: boolean) {
+  if (disabled) return;
+  const current = read();
+  const value = next ?? !current;
+  if (value === current) return;
+  local?.field.set(value);
+  onPressedChange?.(value);
+}
+```
+
+- JSX 和 ARIA 读取本次渲染的 `pressed`。动作调用 `read()`，使同一事件中的第二次调用能看到第一次非受控写入。受控时两次都读到父组件提供的值。
+- 非受控时 `local` 持有 Field 和初值。默认值的复制、规范化放在纯初始化函数里。表单重置可以写回 `local.initial`，是否需要重新校验由组件决定。受控时 `local` 为 `null`，仍然执行变更回调。
+- 按独立的状态归属调用。例如 [Select](packages/react/src/select/use-select.ts) 的选择值和展开状态可以分别受控。父组件拒绝新选择时，本地菜单仍能关闭。输入草稿和键盘高亮等纯局部值可以直接用 `useFieldState` 与 `useField`。
+
+### 选项、搜索和键盘导航
+
+- 对于按 `value` 唯一标识的平铺选项，用 [useOptionIndex](packages/react/src/use-option-index.ts) 一次遍历构建索引。`positions.has(key)` 判断选项是否存在，`positions.get(key)` 返回其在可用项中的位置。位置 `0` 有效，禁用项保留键且没有位置。逐项渲染使用 `isEnabled(key)`，避免在每行重复扫描整个数组。
+- 方向、首尾循环、焦点移动和是否选中留在各自的动作里。比较 [Tabs](packages/react/src/tabs/use-tabs.ts) 与 [RadioGroup](packages/react/src/radio-group/use-radio-group.ts) 的 `targetForKey`。层级、跨页选择等不同语义保留独立实现。
+- [Combobox](packages/react/src/combobox/use-combobox.ts) 从完整集合解析已选值，从搜索结果计算导航位置。搜索只依赖选项、去掉首尾空白的查询词和过滤函数。单纯移动高亮可以复用结果。
+- 将传入的数组和选项当作不可变快照。增删、排序、修改标签或禁用状态时传新数组。过滤函数保持纯净，过滤规则变化时传新函数。缓存只减少重复计算，任何一次重新计算都应得到相同的结果。
 
 ### Field 的顺序是稳定契约
 
@@ -91,6 +121,7 @@
 - 通知期间 `get()` 已读到新值。对象更新要替换引用。React 完成 DOM 提交的时间由 React 决定。
 - 同一实例在更新计算或通知期间禁止再次写入，包括同值写入。不同实例可同步更新，但应避免循环联动。
 - 每次订阅独立，退订幂等。本轮新增监听器从下一轮生效，本轮尚未执行的监听器可以立即取消。
+- 用 Set 保存独立的订阅记录。订阅关系变化后，在下一次通知开始时生成遍历快照，之后复用。本轮遍历持有原有快照，退订通过记录上的 `active` 立即生效。快照只保存监听顺序，状态写入和通知仍然同步。
 - 首个监听器异常原样向上传播，后续监听停止，已提交的状态保留。用 `finally` 恢复标记。同步通知不经过 Promise 队列，不自动重试或静默忽略异常。
 
 ### AsyncField 的异步边界
@@ -200,4 +231,5 @@ function bindPosition(
 - [ ] 使用 Portal 时，挂载位置在调用处可见，已验证容器未就绪、切换目标、卸载和 SSR 水合。检查真实 DOM 中的焦点、样式与交互范围。
 - [ ] 动画在默认、`data-ui-motion="none"`、调用方覆盖和减少动态效果设置下均验证过。连续操作不丢失，动画中断或禁用后状态、焦点和可见内容仍然一致。
 - [ ] 提取公共抽象前，已列出多个真实用例，说明它们共享的行为和生命周期，以及在调用处直接组合的局限。性能优化有测试、基准或 Profiler 观测支持。
+- [ ] 大集合检查了逐项渲染中是否嵌套线性查找，索引能否跟随增删、重排、禁用与筛选变化。修改订阅、列表或导航逻辑时，用 `bun run bench` 在相同环境对比修改前后，分别观察订阅变动、稳定通知、导航查找和完整组件渲染。
 - [ ] 用行为测试验证关键顺序，类型反例放入 [tests/contracts.ts](tests/contracts.ts)。按改动运行 [项目验证命令](README.md#验证)，键盘、焦点或表单行为还需在真实浏览器中检查。

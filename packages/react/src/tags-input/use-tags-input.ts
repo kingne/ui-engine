@@ -1,8 +1,7 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { useField, useFieldState, useFieldSubscription } from '../use-field';
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useControllableField, useField, useFieldState } from '../use-field';
 
 export type UseTagsInputOptions = {
   disabled?: boolean;
@@ -25,17 +24,14 @@ export function useTagsInput(options: UseTagsInputOptions = {}) {
     readOnly = false,
   } = options;
   const locked = disabled || readOnly;
-  const [local] = useState(() => {
-    if (controlled !== undefined) return null;
-    const initial = unique(defaultValue);
-    return { field: new Field<readonly string[]>(initial), initial };
-  });
-  function read() {
-    if (local && controlled === undefined) return local.field.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error('useTagsInput cannot switch between controlled and uncontrolled modes');
-  }
-  const current = useSyncExternalStore(useFieldSubscription(local?.field ?? null), read, read);
+  const {
+    value: current,
+    read,
+    local,
+  } = useControllableField<readonly string[]>('useTagsInput', controlled, () =>
+    unique(defaultValue),
+  );
+
   const value = useMemo(() => unique(current), [current]);
   const inputRef = useRef<HTMLInputElement>(null);
   const text = useFieldState('');

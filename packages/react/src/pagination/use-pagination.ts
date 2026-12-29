@@ -1,8 +1,7 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useEffect } from 'react';
+import { useControllableField } from '../use-field';
 
 export type UsePaginationOptions = {
   pageCount: number;
@@ -31,14 +30,12 @@ export function usePagination(options: UsePaginationOptions) {
     throw new RangeError('Pagination pageCount must be a non-negative safe integer');
   }
 
-  const [local] = useState(() => (controlled === undefined ? new Field(defaultPage) : null));
-  function read() {
-    if (local && controlled === undefined) return local.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error('usePagination cannot switch between controlled and uncontrolled modes');
-  }
+  const {
+    value: current,
+    read,
+    local,
+  } = useControllableField('usePagination', controlled, () => defaultPage);
 
-  const current = useSyncExternalStore(useFieldSubscription(local), read, read);
   if (!Number.isSafeInteger(current)) {
     throw new RangeError('Pagination page must be a safe integer');
   }
@@ -50,7 +47,7 @@ export function usePagination(options: UsePaginationOptions) {
 
   // Remember the reduced range even if the collection grows again. This is not a user action.
   useEffect(() => {
-    if (local && current !== page && local.get() === current) local.set(page);
+    if (local && current !== page && local.field.get() === current) local.field.set(page);
   }, [local, current, page]);
 
   function destination(target: PaginationTarget, from: number) {
@@ -67,7 +64,7 @@ export function usePagination(options: UsePaginationOptions) {
     const from = clamp(read());
     const next = destination(target, from);
     if (!available(next) || next === from) return;
-    local?.set(next);
+    local?.field.set(next);
     onPageChange?.(next);
   }
 

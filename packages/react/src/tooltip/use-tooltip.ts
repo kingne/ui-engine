@@ -1,8 +1,7 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useControllableField } from '../use-field';
 
 export type UseTooltipOptions = {
   disabled?: boolean;
@@ -24,26 +23,19 @@ export function useTooltip(options: UseTooltipOptions = {}) {
   } = options;
   const id = useId();
   const [trigger, registerTrigger] = useState<HTMLElement | null>(null);
-  const [field] = useState(() => (controlled === undefined ? new Field(defaultOpen) : null));
-  const subscribe = useFieldSubscription(field);
+  const {
+    value: open,
+    read,
+    local,
+  } = useControllableField('useTooltip', controlled, () => defaultOpen);
   const focused = useRef(false);
   const hovered = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  function read() {
-    if (field && controlled === undefined) return field.get();
-    if (!field && controlled !== undefined) return controlled;
-    throw new Error(
-      'useTooltip cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
-
-  const open = useSyncExternalStore(subscribe, read, read);
-
   function request(next: boolean) {
     clearTimeout(timer.current);
     if ((next && disabled) || read() === next) return;
-    field?.set(next);
+    local?.field.set(next);
     onOpenChange?.(next);
   }
 
@@ -58,9 +50,9 @@ export function useTooltip(options: UseTooltipOptions = {}) {
       hovered.current = false;
       focused.current = false;
     }
-    if (disabled && field) latest.current(false);
+    if (disabled && local) latest.current(false);
     return () => clearTimeout(timer.current);
-  }, [trigger, disabled, field]);
+  }, [trigger, disabled, local]);
 
   useEffect(() => {
     if (!open || !trigger) return;

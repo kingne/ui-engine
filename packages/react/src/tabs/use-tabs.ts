@@ -1,8 +1,8 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useCallback, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useControllableField } from '../use-field';
+import { useOptionIndex } from '../use-option-index';
 
 export interface TabOption {
   value: string;
@@ -28,39 +28,25 @@ export function useTabs(options: UseTabsOptions) {
     activationMode = 'automatic',
   } = options;
   const id = useId();
-  const availability = new Map<string, boolean>();
-  const enabled: string[] = [];
-  for (const item of items) {
-    if (availability.has(item.value)) throw new Error(`Duplicate tab value: ${item.value}`);
-    availability.set(item.value, !item.disabled);
-    if (!item.disabled) enabled.push(item.value);
-  }
+  const { positions, enabled, isEnabled } = useOptionIndex('tab', items);
 
-  function isEnabled(key: string) {
-    return availability.get(key) === true;
-  }
-
-  const [field] = useState(() =>
-    controlled === undefined ? new Field<string | undefined>(defaultValue ?? enabled[0]) : null,
+  const {
+    value: current,
+    read,
+    local,
+  } = useControllableField<string | undefined>(
+    'useTabs',
+    controlled,
+    () => defaultValue ?? enabled[0],
   );
-  const subscribe = useFieldSubscription(field);
 
-  function read() {
-    if (field && controlled === undefined) return field.get();
-    if (!field && controlled !== undefined) return controlled;
-    throw new Error(
-      'useTabs cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
-
-  const current = useSyncExternalStore(subscribe, read, read);
   const value =
-    current !== undefined && isEnabled(current) ? current : field ? enabled[0] : undefined;
+    current !== undefined && isEnabled(current) ? current : local ? enabled[0] : undefined;
 
   // A removed or disabled local selection must not reappear when its tab returns.
   useLayoutEffect(() => {
-    if (field && current !== value) field.set(value);
-  }, [field, current, value]);
+    if (local && current !== value) local.field.set(value);
+  }, [local, current, value]);
 
   // Manual activation lets the keyboard focus move independently of selection.
   const buttons = useRef(new Map<string, HTMLButtonElement>());
@@ -88,13 +74,13 @@ export function useTabs(options: UseTabsOptions) {
 
   function select(next: string) {
     if (!isEnabled(next) || next === read()) return;
-    field?.set(next);
+    local?.field.set(next);
     onValueChange?.(next);
   }
 
   function targetForKey(from: string, key: string, rtl = false) {
-    const index = enabled.indexOf(from);
-    if (index < 0) return;
+    const index = positions.get(from);
+    if (index === undefined) return;
     if (key === 'Home') return enabled[0];
     if (key === 'End') return enabled[enabled.length - 1];
 

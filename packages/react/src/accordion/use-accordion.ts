@@ -1,8 +1,8 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useCallback, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useCallback, useId, useLayoutEffect, useRef } from 'react';
+import { useControllableField } from '../use-field';
+import { useOptionIndex } from '../use-option-index';
 
 export interface AccordionOption {
   value: string;
@@ -28,31 +28,17 @@ export function useAccordion<Item extends AccordionOption>(options: UseAccordion
     onValueChange,
   } = options;
   const id = useId();
-  const [field] = useState(() =>
-    controlled === undefined ? new Field<readonly string[]>([...defaultValue]) : null,
-  );
-  const subscribe = useFieldSubscription(field);
+  const {
+    value: current,
+    read,
+    local,
+  } = useControllableField<readonly string[]>('useAccordion', controlled, () => [...defaultValue]);
 
-  function read() {
-    if (field && controlled === undefined) return field.get();
-    if (!field && controlled !== undefined) return controlled;
-    throw new Error(
-      'useAccordion cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
-
-  const availability = new Map<string, boolean>();
-  const enabled: string[] = [];
-  for (const item of items) {
-    if (availability.has(item.value)) throw new Error(`Duplicate accordion value: ${item.value}`);
-    const available = !disabled && !item.disabled;
-    availability.set(item.value, available);
-    if (available) enabled.push(item.value);
-  }
+  const { positions, enabled, isEnabled } = useOptionIndex('accordion', items, disabled);
 
   function inItemOrder(values: ReadonlySet<string>) {
     const result: string[] = [];
-    for (const key of availability.keys()) {
+    for (const key of positions.keys()) {
       if (!values.has(key)) continue;
       result.push(key);
       if (!multiple) break;
@@ -60,17 +46,16 @@ export function useAccordion<Item extends AccordionOption>(options: UseAccordion
     return result;
   }
 
-  const current = useSyncExternalStore(subscribe, read, read);
   const value = inItemOrder(new Set(current));
   const expanded = new Set(value);
   // Removed items and extra single-mode entries must not reopen when options change.
   const pruned = current.length === value.length ? null : value;
   useLayoutEffect(() => {
-    if (field && pruned) field.set(pruned);
-  }, [field, pruned]);
+    if (local && pruned) local.field.set(pruned);
+  }, [local, pruned]);
 
   function toggle(key: string) {
-    if (!availability.get(key)) return;
+    if (!isEnabled(key)) return;
     const next = new Set(read());
     let ordered: string[];
     if (multiple) {
@@ -80,7 +65,7 @@ export function useAccordion<Item extends AccordionOption>(options: UseAccordion
     } else {
       ordered = inItemOrder(next)[0] === key ? [] : [key];
     }
-    field?.set(ordered);
+    local?.field.set(ordered);
     onValueChange?.([...ordered]);
   }
 
@@ -96,8 +81,8 @@ export function useAccordion<Item extends AccordionOption>(options: UseAccordion
   }, []);
 
   function targetForKey(from: string, key: string) {
-    const index = enabled.indexOf(from);
-    if (index < 0) return;
+    const index = positions.get(from);
+    if (index === undefined) return;
     if (key === 'Home') return enabled[0];
     if (key === 'End') return enabled[enabled.length - 1];
     if (key === 'ArrowUp') return enabled[index - 1] ?? enabled[enabled.length - 1];
@@ -111,7 +96,7 @@ export function useAccordion<Item extends AccordionOption>(options: UseAccordion
     return {
       type: 'button',
       id: triggerId(key),
-      disabled: !availability.get(key),
+      disabled: !isEnabled(key),
       'aria-expanded': expanded.has(key),
       'aria-controls': panelId(key),
     } as const;

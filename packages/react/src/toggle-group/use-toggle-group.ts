@@ -1,8 +1,8 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useControllableField } from '../use-field';
+import { useOptionIndex } from '../use-option-index';
 
 export interface ToggleGroupOption {
   value: string;
@@ -32,52 +32,42 @@ export function useToggleGroup<Item extends ToggleGroupOption>(
     orientation = 'horizontal',
     type = 'single',
   } = options;
-  const keys = new Set<string>();
-  const enabled: string[] = [];
-  for (const item of items) {
-    if (keys.has(item.value)) throw new Error(`Duplicate toggle value: ${item.value}`);
-    keys.add(item.value);
-    if (!disabled && !item.disabled) enabled.push(item.value);
-  }
+  const { positions, enabled, isEnabled } = useOptionIndex('toggle', items, disabled);
 
   const [initialType] = useState(type);
   if (initialType !== type) throw new Error('useToggleGroup cannot change type while mounted');
-  const [local] = useState(() => {
-    if (controlled !== undefined) return null;
-    const initial =
-      options.type === 'multiple'
-        ? [...(options.defaultValue ?? [])]
-        : (options.defaultValue ?? null);
-    return new Field<string | null | readonly string[]>(initial);
-  });
-  function read() {
-    if (local && controlled === undefined) return local.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error('useToggleGroup cannot switch between controlled and uncontrolled modes');
-  }
-  const current = useSyncExternalStore(useFieldSubscription(local), read, read);
+  const {
+    value: current,
+    read,
+    local,
+  } = useControllableField<string | null | readonly string[]>('useToggleGroup', controlled, () =>
+    options.type === 'multiple'
+      ? [...(options.defaultValue ?? [])]
+      : (options.defaultValue ?? null),
+  );
+
   const selected = new Set(typeof current === 'string' ? [current] : current);
-  const active = Array.from(keys).filter((key) => selected.has(key));
+  const active = Array.from(positions.keys()).filter((key) => selected.has(key));
   const value = type === 'multiple' ? active : (active[0] ?? null);
 
   // Remove stale selections when their items leave the group, without notifying the caller.
   useLayoutEffect(() => {
-    if (local && selected.size !== active.length) local.set(value);
+    if (local && selected.size !== active.length) local.field.set(value);
   }, [local, selected.size, active.length, value]);
 
   function toggle(key: string) {
-    if (!enabled.includes(key)) return;
+    if (!isEnabled(key)) return;
     const previous = read();
     if (options.type === 'multiple') {
       const next = new Set(typeof previous === 'string' ? [previous] : previous);
       if (next.has(key)) next.delete(key);
       else next.add(key);
-      const ordered = Array.from(keys).filter((item) => next.has(item));
-      local?.set([...ordered]);
+      const ordered = Array.from(positions.keys()).filter((item) => next.has(item));
+      local?.field.set([...ordered]);
       options.onValueChange?.(ordered);
     } else {
       const next = previous === key ? null : key;
-      local?.set(next);
+      local?.field.set(next);
       options.onValueChange?.(next);
     }
   }
@@ -91,7 +81,7 @@ export function useToggleGroup<Item extends ToggleGroupOption>(
   }, []);
   const [focused, setFocused] = useState<string>();
   const entry = enabled.find((key) => selected.has(key)) ?? enabled[0];
-  const tabStop = focused !== undefined && enabled.includes(focused) ? focused : entry;
+  const tabStop = focused !== undefined && isEnabled(focused) ? focused : entry;
   useLayoutEffect(() => {
     if (focused === undefined || focused === tabStop) return;
     setFocused(undefined);
@@ -99,8 +89,8 @@ export function useToggleGroup<Item extends ToggleGroupOption>(
   }, [focused, tabStop]);
 
   function move(from: string, key: string, rtl = false) {
-    const index = enabled.indexOf(from);
-    if (index === -1) return false;
+    const index = positions.get(from);
+    if (index === undefined) return false;
     const back = orientation === 'vertical' ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
     const forward = orientation === 'vertical' ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
     let target: string | undefined;
@@ -122,8 +112,8 @@ export function useToggleGroup<Item extends ToggleGroupOption>(
     move,
     setFocused,
     tabStop,
-    isDisabled: (key: string) => !enabled.includes(key),
-    isPressed: (key: string) => keys.has(key) && selected.has(key),
+    isDisabled: (key: string) => !isEnabled(key),
+    isPressed: (key: string) => positions.has(key) && selected.has(key),
   };
 }
 

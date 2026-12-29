@@ -110,6 +110,34 @@ test('keyboard browsing skips disabled options, preserves DOM focus and commits 
   assert.equal(document.activeElement, trigger);
 });
 
+test('a controlled null selection can decline changes while the local menu still closes', async () => {
+  const events: (string | boolean)[] = [];
+  const view = (value: string | null) => (
+    <Select
+      aria-label="Choice"
+      value={value}
+      items={items}
+      defaultOpen
+      placeholder="Empty"
+      onValueChange={(next) => events.push(next)}
+      onOpenChange={(open) => events.push(open)}
+    />
+  );
+  await render(view(null));
+  const trigger = host.querySelector<HTMLButtonElement>('[role=combobox]');
+  const last = host.querySelector<HTMLButtonElement>('[role=option]:last-child');
+  assert.ok(trigger && last);
+  await act(async () => last.click());
+  assert.deepEqual(events, ['c', false]);
+  assert.equal(trigger.textContent, 'Empty');
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+  await render(view('c'));
+  assert.equal(trigger.textContent, 'Gamma');
+  await act(async () => trigger.click());
+  await act(async () => last.click());
+  assert.deepEqual(events, ['c', false, true, false]);
+});
+
 test('controlled selection and visibility are independent and requests can be refused', async () => {
   const log: (string | boolean)[] = [];
   const example = (value: string | null, open: boolean) => (

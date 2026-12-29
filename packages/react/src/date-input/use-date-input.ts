@@ -1,8 +1,7 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useCallback, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useCallback } from 'react';
+import { useControllableField } from '../use-field';
 
 export type UseDateInputOptions = {
   min?: string;
@@ -44,20 +43,12 @@ export function useDateInput(options: UseDateInputOptions = {}) {
     throw new RangeError('DateInput step must be a positive integer or "any"');
   }
 
-  const [local] = useState(() =>
-    controlled === undefined ? { field: new Field(defaultValue), initial: defaultValue } : null,
+  const { value, read, local } = useControllableField(
+    'useDateInput',
+    controlled,
+    () => defaultValue,
   );
-  const subscribe = useFieldSubscription(local?.field ?? null);
 
-  function read() {
-    if (local && controlled === undefined) return local.field.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error(
-      'useDateInput cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
-
-  const value = useSyncExternalStore(subscribe, read, read);
   if (value !== '' && !isDate(value)) {
     throw new RangeError('DateInput value must be a valid YYYY-MM-DD date or an empty string');
   }

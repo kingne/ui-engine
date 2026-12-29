@@ -184,6 +184,38 @@ test('single toggles have a roving tab stop, skip disabled options and clear the
   assert.equal(host.querySelector('[aria-pressed=true]'), null);
 });
 
+test('toggle navigation follows reordered options and keeps disabled selections', async () => {
+  const choices = [
+    { value: '', label: 'First' },
+    { value: 'locked', label: 'Locked', disabled: true },
+    { value: 'last', label: 'Last' },
+  ];
+  const view = (data: typeof choices, disabled = false) => (
+    <ToggleGroup
+      label="Options"
+      items={data}
+      type="multiple"
+      defaultValue={['locked']}
+      disabled={disabled}
+    />
+  );
+  await render(view(choices));
+  await key('button:first-child', 'ArrowRight');
+  assert.equal(document.activeElement?.textContent, 'Last');
+  assert.equal(find('button:disabled').getAttribute('aria-pressed'), 'true');
+  await render(view(choices, true));
+  assert.equal(host.querySelectorAll('button:disabled').length, 3);
+  const reordered = [...choices].reverse();
+  await render(view(reordered));
+  await key('button:last-child', 'Home');
+  assert.equal(document.activeElement?.textContent, 'Last');
+  assert.equal(find('button:last-child').getAttribute('aria-pressed'), 'false');
+  assert.throws(
+    () => renderToString(view([{ value: '', label: 'Duplicate', disabled: true }, ...choices])),
+    /Duplicate toggle value/,
+  );
+});
+
 test('controlled multiple toggles report options in item order and do not mutate the supplied array', async () => {
   const values: (readonly string[])[] = [];
   const selected = Object.freeze(['u']);

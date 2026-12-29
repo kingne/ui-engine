@@ -13,6 +13,7 @@
     "build": "turbo run build && bun run build:lib && bun run build:registry",
     "typecheck": "turbo run typecheck && tsc --noEmit",
     "test": "bun test",
+    "bench": "NODE_ENV=production bun build benchmarks/state.tsx --target=node --external react --external react-dom --outfile=node_modules/.cache/ui-engine/bench.mjs && NODE_ENV=production node node_modules/.cache/ui-engine/bench.mjs",
     "build:lib": "bun scripts/build-library.ts",
     "build:registry": "bun scripts/build-registry.ts",
     "registry:sync": "bun scripts/sync-registry.ts",

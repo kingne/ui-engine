@@ -1,8 +1,6 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useControllableField } from '../use-field';
 
 export type UseToggleOptions = { disabled?: boolean } & (
   | { pressed: boolean; defaultPressed?: never; onPressedChange: (next: boolean) => void }
@@ -33,18 +31,11 @@ export function useToggle(options: UseToggleOptions = {}): UseToggleReturn {
     disabled = false,
     onPressedChange,
   } = options;
-  const [field] = useState(() => (pressedProp === undefined ? new Field(defaultPressed) : null));
-  const subscribe = useFieldSubscription(field);
-
-  function read(): boolean {
-    if (field && pressedProp === undefined) return field.get();
-    if (!field && pressedProp !== undefined) return pressedProp;
-    throw new Error(
-      'useToggle cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
-
-  const pressed = useSyncExternalStore(subscribe, read, read);
+  const {
+    value: pressed,
+    read,
+    local,
+  } = useControllableField('useToggle', pressedProp, () => defaultPressed);
 
   function request(next?: boolean): void {
     if (disabled) return;
@@ -52,7 +43,7 @@ export function useToggle(options: UseToggleOptions = {}): UseToggleReturn {
     const current = read();
     const value = next ?? !current;
     if (value === current) return;
-    field?.set(value);
+    local?.field.set(value);
     onPressedChange?.(value);
   }
 

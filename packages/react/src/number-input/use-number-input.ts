@@ -1,8 +1,7 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useCallback, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useCallback } from 'react';
+import { useControllableField } from '../use-field';
 
 export type UseNumberInputOptions = {
   min?: number;
@@ -33,22 +32,12 @@ export function useNumberInput(options: UseNumberInputOptions = {}) {
     throw new RangeError('NumberInput step must be positive and finite or "any"');
   }
 
-  const [local] = useState(() =>
-    controlled === undefined
-      ? { field: new Field<number | null>(defaultValue), initial: defaultValue }
-      : null,
+  const { value, read, local } = useControllableField<number | null>(
+    'useNumberInput',
+    controlled,
+    () => defaultValue,
   );
-  const subscribe = useFieldSubscription(local?.field ?? null);
 
-  function read() {
-    if (local && controlled === undefined) return local.field.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error(
-      'useNumberInput cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
-
-  const value = useSyncExternalStore(subscribe, read, read);
   if (value !== null && !Number.isFinite(value)) {
     throw new RangeError('NumberInput value must be finite or null');
   }

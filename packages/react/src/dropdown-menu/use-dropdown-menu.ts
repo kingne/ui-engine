@@ -1,8 +1,8 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useCallback, useId, useRef, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useCallback, useId, useRef, useState } from 'react';
+import { useControllableField } from '../use-field';
+import { useOptionIndex } from '../use-option-index';
 
 export interface DropdownMenuOption {
   value: string;
@@ -33,26 +33,14 @@ export function useDropdownMenu<Item extends DropdownMenuOption>(
   const [trigger, registerTrigger] = useState<HTMLButtonElement | null>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const initialFocus = useRef<'first' | 'last'>('first');
-  const [field] = useState(() => (controlled === undefined ? new Field(defaultOpen) : null));
-  const subscribe = useFieldSubscription(field);
+  const {
+    value: open,
+    read,
+    local,
+  } = useControllableField('useDropdownMenu', controlled, () => defaultOpen);
 
-  const availability = new Map<string, boolean>();
-  const enabled: string[] = [];
-  for (const item of items) {
-    if (availability.has(item.value)) throw new Error(`Duplicate menu value: ${item.value}`);
-    availability.set(item.value, !item.disabled);
-    if (!item.disabled) enabled.push(item.value);
-  }
+  const { positions, enabled, isEnabled } = useOptionIndex('menu', items);
 
-  function read() {
-    if (field && controlled === undefined) return field.get();
-    if (!field && controlled !== undefined) return controlled;
-    throw new Error(
-      'useDropdownMenu cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
-
-  const open = useSyncExternalStore(subscribe, read, read);
   const first = enabled[0];
   const last = enabled[enabled.length - 1];
   const registerItem = useCallback((value: string, button: HTMLButtonElement) => {
@@ -63,7 +51,7 @@ export function useDropdownMenu<Item extends DropdownMenuOption>(
   }, []);
 
   function focusItem(value: string | undefined) {
-    if (value === undefined || !availability.get(value)) return false;
+    if (value === undefined || !isEnabled(value)) return false;
     const button = buttons.current.get(value);
     if (!button) return false;
     button.focus();
@@ -79,7 +67,7 @@ export function useDropdownMenu<Item extends DropdownMenuOption>(
   function request(next: boolean, edge: 'first' | 'last' = 'first') {
     if ((next && disabled) || read() === next) return;
     initialFocus.current = edge;
-    field?.set(next);
+    local?.field.set(next);
     onOpenChange?.(next);
   }
 
@@ -89,8 +77,8 @@ export function useDropdownMenu<Item extends DropdownMenuOption>(
   }
 
   function targetForKey(value: string, key: string) {
-    const index = enabled.indexOf(value);
-    if (index < 0) return;
+    const index = positions.get(value);
+    if (index === undefined) return;
     if (key === 'Home') return first;
     if (key === 'End') return last;
     if (key === 'ArrowDown') return enabled[(index + 1) % enabled.length];
@@ -98,13 +86,13 @@ export function useDropdownMenu<Item extends DropdownMenuOption>(
   }
 
   function select(value: string) {
-    if (!read() || !availability.get(value)) return;
+    if (!read() || !isEnabled(value)) return;
     onSelect?.(value);
     request(false);
   }
 
   function getItemAttributes(value: string) {
-    const unavailable = !availability.get(value);
+    const unavailable = !isEnabled(value);
     return {
       type: 'button',
       role: 'menuitem',

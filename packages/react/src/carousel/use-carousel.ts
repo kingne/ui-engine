@@ -1,8 +1,7 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useEffect } from 'react';
+import { useControllableField } from '../use-field';
 
 export type CarouselTarget = 'previous' | 'next' | number;
 export type CarouselSelection = {
@@ -26,13 +25,12 @@ export function useCarousel(options: UseCarouselOptions) {
   } = options;
   if (!Number.isSafeInteger(count) || count < 0)
     throw new RangeError('Carousel count must be a non-negative integer');
-  const [local] = useState(() => (controlled === undefined ? new Field(defaultIndex) : null));
-  function read() {
-    if (local && controlled === undefined) return local.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error('useCarousel cannot switch between controlled and uncontrolled modes');
-  }
-  const current = useSyncExternalStore(useFieldSubscription(local), read, read);
+  const {
+    value: current,
+    read,
+    local,
+  } = useControllableField('useCarousel', controlled, () => defaultIndex);
+
   if (!Number.isSafeInteger(current)) throw new RangeError('Carousel index must be an integer');
   function clamp(index: number) {
     return Math.min(count - 1, Math.max(0, index));
@@ -40,7 +38,7 @@ export function useCarousel(options: UseCarouselOptions) {
   const index = clamp(current);
   // A shorter slide list can remove the active slide without a navigation event.
   useEffect(() => {
-    if (local && current !== index && local.get() === current) local.set(index);
+    if (local && current !== index && local.field.get() === current) local.field.set(index);
   }, [local, current, index]);
 
   function destination(from: number, target: CarouselTarget) {
@@ -55,7 +53,7 @@ export function useCarousel(options: UseCarouselOptions) {
     const from = clamp(read());
     const next = destination(from, target);
     if (!available(from, next)) return;
-    local?.set(next);
+    local?.field.set(next);
     onIndexChange?.(next);
   }
   function move(key: string, rtl = false) {

@@ -1,8 +1,7 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { type ReactNode, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { type ReactNode, useEffect, useMemo } from 'react';
+import { useControllableField } from '../use-field';
 
 export interface TableColumn<Row> {
   id: string;
@@ -44,16 +43,12 @@ export function useTable<Row>(options: UseTableOptions<Row>) {
     byId.set(column.id, column);
   }
 
-  const [local] = useState(() =>
-    controlled === undefined ? new Field<TableSort | null>(defaultSort) : null,
-  );
-  function read() {
-    if (local && controlled === undefined) return local.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error('useTable cannot switch between controlled and uncontrolled modes');
-  }
+  const {
+    value: current,
+    read,
+    local,
+  } = useControllableField<TableSort | null>('useTable', controlled, () => defaultSort);
 
-  const current = useSyncExternalStore(useFieldSubscription(local), read, read);
   const compare = current ? byId.get(current.column)?.compare : undefined;
   const sort = compare ? current : null;
   const direction = sort?.direction;
@@ -66,7 +61,7 @@ export function useTable<Row>(options: UseTableOptions<Row>) {
 
   // A removed column must not revive a stale local sort when it is added again.
   useEffect(() => {
-    if (local && current && !sort && local.get() === current) local.set(null);
+    if (local && current && !sort && local.field.get() === current) local.field.set(null);
   }, [local, current, sort]);
 
   function toggleSort(column: string) {
@@ -75,7 +70,7 @@ export function useTable<Row>(options: UseTableOptions<Row>) {
     let next: TableSort | null = null;
     if (previous?.column !== column) next = { column, direction: 'ascending' };
     else if (previous.direction === 'ascending') next = { column, direction: 'descending' };
-    local?.set(next);
+    local?.field.set(next);
     onSortChange?.(next);
   }
 

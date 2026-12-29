@@ -1,8 +1,7 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useCallback, useLayoutEffect, useState, useSyncExternalStore } from 'react';
-import { useField, useFieldState, useFieldSubscription } from '../use-field';
+import { useCallback, useLayoutEffect } from 'react';
+import { useControllableField, useField, useFieldState } from '../use-field';
 
 export type UseTextInputOptions = {
   disabled?: boolean;
@@ -28,21 +27,12 @@ export function useTextValue(
     readOnly = false,
     onValueChange,
   } = options;
-  const [local] = useState(() => {
-    if (controlled !== undefined) return null;
-    const initial = normalize(defaultValue);
-    return { field: new Field(initial), initial };
-  });
-  const subscribe = useFieldSubscription(local?.field ?? null);
-  function read() {
-    if (local && controlled === undefined) return local.field.get();
-    if (!local && controlled !== undefined) return normalize(controlled);
-    throw new Error(
-      `use${control} cannot switch between controlled and uncontrolled modes while mounted`,
-    );
-  }
+  const { value, read, local } = useControllableField(
+    `use${control}`,
+    controlled === undefined ? undefined : normalize(controlled),
+    () => normalize(defaultValue),
+  );
 
-  const value = useSyncExternalStore(subscribe, read, read);
   // null means idle. An empty string is a valid composition in progress.
   const draft = useFieldState<string | null>(null);
   const composingText = useField(draft);

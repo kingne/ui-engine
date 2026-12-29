@@ -1,8 +1,6 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useControllableField } from '../use-field';
 
 export type CheckboxState = boolean | 'indeterminate';
 
@@ -26,22 +24,12 @@ export function useCheckbox(options: UseCheckboxOptions = {}) {
     disabled = false,
     onCheckedChange,
   } = options;
-  const [local] = useState(() =>
-    controlled === undefined
-      ? { field: new Field<CheckboxState>(defaultChecked), initial: defaultChecked }
-      : null,
-  );
-  const subscribe = useFieldSubscription(local?.field ?? null);
+  const {
+    value: checked,
+    read,
+    local,
+  } = useControllableField<CheckboxState>('useCheckbox', controlled, () => defaultChecked);
 
-  function read() {
-    if (local && controlled === undefined) return local.field.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error(
-      'useCheckbox cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
-
-  const checked = useSyncExternalStore(subscribe, read, read);
   const indeterminate = checked === 'indeterminate';
 
   function request(next?: CheckboxState) {

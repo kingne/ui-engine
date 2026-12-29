@@ -1,8 +1,6 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from './use-field';
+import { useControllableField } from './use-field';
 
 type Range = readonly [start: string, end: string];
 
@@ -20,19 +18,9 @@ export function useRangeValue(
   defaultValue: Range | null,
   owner: string,
 ) {
-  const [local] = useState(() => {
-    if (controlled !== undefined) return null;
-    const initial: Range | null = defaultValue && [...defaultValue];
-    return { initial, field: new Field(initial) };
-  });
-  const subscribe = useFieldSubscription(local?.field ?? null);
-  function read() {
-    if (local && controlled === undefined) return local.field.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error(
-      `${owner} cannot switch between controlled and uncontrolled modes while mounted`,
-    );
-  }
-  const value = useSyncExternalStore(subscribe, read, read);
-  return { value, read, local };
+  return useControllableField<Range | null>(
+    owner,
+    controlled,
+    () => defaultValue && [...defaultValue],
+  );
 }

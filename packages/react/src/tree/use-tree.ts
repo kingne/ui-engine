@@ -1,8 +1,7 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useControllableField } from '../use-field';
 import { getTreeState, type TreeNode } from './tree-state';
 
 type Selection<T, Next> =
@@ -31,22 +30,6 @@ export type UseTreeOptions = {
 
 type TreeValue = string | null | readonly string[];
 
-function useTreeField<T extends TreeValue>(controlled: T | undefined, initial: () => T) {
-  const [field] = useState(() => (controlled === undefined ? new Field<T>(initial()) : null));
-  const subscribe = useFieldSubscription(field);
-
-  function read() {
-    if (field && controlled === undefined) return field.get();
-    if (!field && controlled !== undefined) return controlled;
-    throw new Error(
-      'useTree cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
-
-  const current = useSyncExternalStore(subscribe, read, read);
-  return { field, current, read };
-}
-
 interface TreeView {
   items: readonly TreeNode[];
   isExpanded: (key: string) => boolean;
@@ -62,14 +45,21 @@ export function useTreeState(options: UseTreeOptions, view?: TreeView) {
   const [initialMultiple] = useState(multiple);
   if (initialMultiple !== multiple)
     throw new Error('useTree cannot switch selection modes while mounted');
-  const selection = useTreeField<TreeValue>(options.value, () =>
+  const {
+    value: current,
+    read: readSelection,
+    local: selection,
+  } = useControllableField<TreeValue>('useTree', options.value, () =>
     options.multiple ? [...(options.defaultValue ?? [])] : (options.defaultValue ?? null),
   );
-  const expansion = useTreeField<readonly string[]>(options.expanded, () => [
+  const {
+    value: expandedKeys,
+    read: readExpanded,
+    local: expansion,
+  } = useControllableField<readonly string[]>('useTree', options.expanded, () => [
     ...(options.defaultExpanded ?? []),
   ]);
-  const open = new Set(expansion.current);
-  const current = selection.current;
+  const open = new Set(expandedKeys);
   const requested: readonly string[] = Array.isArray(current) ? current : [];
   const isExpanded = view?.isExpanded ?? ((key: string) => open.has(key));
   const full = getTreeState(items, isExpanded, new Set(requested));
@@ -85,9 +75,8 @@ export function useTreeState(options: UseTreeOptions, view?: TreeView) {
 
   // Forget removed keys and normalize initial branch selections before the next interaction.
   useLayoutEffect(() => {
-    if (expansion.field && expansion.current.length !== expanded.length)
-      expansion.field.set([...expanded]);
-    if (!selection.field) return;
+    if (expansion && expandedKeys.length !== expanded.length) expansion.field.set([...expanded]);
+    if (!selection) return;
     if (multiple) {
       if (requested.length !== checked.length || requested.some((key, i) => checked[i] !== key)) {
         selection.field.set([...checked]);
@@ -99,8 +88,8 @@ export function useTreeState(options: UseTreeOptions, view?: TreeView) {
     const row = nodes.get(key);
     if (disabled || !row || row.disabled) return;
     if (!options.multiple) {
-      if (selection.read() === key) return;
-      selection.field?.set(key);
+      if (readSelection() === key) return;
+      selection?.field.set(key);
       options.onValueChange?.(key);
       return;
     }
@@ -108,7 +97,7 @@ export function useTreeState(options: UseTreeOptions, view?: TreeView) {
     const targets = selectable.slice(row.start, row.end);
     if (!targets.length) return;
     // The rendered snapshot resolves branch shorthand. A later local write already contains leaves.
-    const latest = selection.read();
+    const latest = readSelection();
     const next = new Set<string>(latest !== current && Array.isArray(latest) ? latest : checked);
     const clear = targets.every((leaf) => next.has(leaf));
     for (const leaf of targets) {
@@ -116,7 +105,7 @@ export function useTreeState(options: UseTreeOptions, view?: TreeView) {
       else next.add(leaf);
     }
     const ordered = leaves.filter((leaf) => next.has(leaf));
-    selection.field?.set(ordered);
+    selection?.field.set(ordered);
     options.onValueChange?.([...ordered]);
   }
 
@@ -124,13 +113,13 @@ export function useTreeState(options: UseTreeOptions, view?: TreeView) {
     const row = nodes.get(key);
     if (disabled || row?.expanded === undefined || row.disabled) return;
     if (view) return view.setExpanded(key, wanted);
-    const next = new Set(expansion.read());
+    const next = new Set(readExpanded());
     const isOpen = next.has(key);
     if (wanted === isOpen) return;
     if (isOpen) next.delete(key);
     else next.add(key);
     const ordered = branches.filter((branch) => next.has(branch));
-    expansion.field?.set(ordered);
+    expansion?.field.set(ordered);
     options.onExpandedChange?.([...ordered]);
   }
 

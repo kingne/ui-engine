@@ -1,8 +1,7 @@
 'use client';
 
-import { Field } from '@kingne/ui-engine-core';
-import { useCallback, useLayoutEffect, useState, useSyncExternalStore } from 'react';
-import { useFieldSubscription } from '../use-field';
+import { useCallback, useLayoutEffect } from 'react';
+import { useControllableField } from '../use-field';
 
 export type UseSliderOptions = {
   min?: number;
@@ -56,21 +55,10 @@ export function useSlider(options: UseSliderOptions = {}) {
     return nearest > max ? stepValue(index - 1) : nearest;
   }
 
-  const [local] = useState(() => {
-    if (controlled !== undefined) return null;
-    const initial = snap(defaultValue ?? min / 2 + max / 2);
-    return { field: new Field(initial), initial };
-  });
-  const subscribe = useFieldSubscription(local?.field ?? null);
-  function read() {
-    if (local && controlled === undefined) return local.field.get();
-    if (!local && controlled !== undefined) return controlled;
-    throw new Error(
-      'useSlider cannot switch between controlled and uncontrolled modes while mounted',
-    );
-  }
+  const { value: current, local } = useControllableField('useSlider', controlled, () =>
+    snap(defaultValue ?? min / 2 + max / 2),
+  );
 
-  const current = useSyncExternalStore(subscribe, read, read);
   const value = snap(current);
   const resetValue = local ? snap(local.initial) : value;
   // A narrowed range also constrains the stored value when the range later widens.
