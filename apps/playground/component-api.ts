@@ -156,6 +156,16 @@ const descriptions: Record<string, string> = {
 };
 
 const specific: Record<string, Record<string, string>> = {
+  CascadeSelect: {
+    items: '按 children 嵌套的选项。同一级的 value 必须唯一。',
+    mode: 'tree 在同一列展开树节点，menu 逐列展示多级菜单。默认使用 menu。',
+    multiple: '开启多选，父项联动全部可用后代。只选部分后代时父项显示半选。',
+    clearable: '有选中值时显示清空按钮，默认开启。',
+    clearLabel: '清空按钮的可访问名称，默认为“清空选择”。',
+    value: '单选传一条路径，多选传路径数组。空数组表示未选择。',
+    onValueChange: '单选回传完整路径，多选回传按树顺序排列的末级路径数组。清空时回传空数组。',
+    name: '使用 FormData.getAll 读取。单选按层级提交，多选的每个值是一条 JSON 路径。',
+  },
   DateInput: { value: '格式为 YYYY-MM-DD，空字符串表示未填写。' },
   DatePicker: { value: '格式为 YYYY-MM-DD，空字符串表示未选择。' },
   DateRangePicker: { value: '按起止顺序传入两个 YYYY-MM-DD 日期，空值为 null。' },

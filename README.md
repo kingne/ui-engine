@@ -74,7 +74,7 @@ bun run dev
 | 分类 | 组件与 Hook |
 |---|---|
 | 基础组件 | Button、Badge、Avatar、Card、Separator、Toggle、ButtonGroup、Kbd、Typography、ToggleGroup |
-| 表单输入 | FormField、Switch、Checkbox、CheckboxGroup、RadioGroup、SegmentedControl、Rating、Slider、TextInput、Textarea、NumberInput、PasswordInput、OtpInput、FileInput、Select、Combobox、MultiSelect、TreeSelect、Cascader、Transfer、TagsInput、InputGroup、Label、NativeSelect、ColorPicker |
+| 表单输入 | FormField、Switch、Checkbox、CheckboxGroup、RadioGroup、SegmentedControl、Rating、Slider、TextInput、Textarea、NumberInput、PasswordInput、OtpInput、FileInput、Select、CascadeSelect、Combobox、MultiSelect、TreeSelect、Cascader、Transfer、TagsInput、InputGroup、Label、NativeSelect、ColorPicker |
 | 日期与时间 | DateInput、TimeInput、TimePicker、TimeRangePicker、Calendar、DatePicker、DateTimePicker、DateRangePicker、DateTimeRangePicker |
 | 导航与数据 | Breadcrumb、Tabs、Steps、Collapsible、Accordion、Pagination、Tree、Table、useRowSelection、Carousel、Descriptions、Statistic、Timeline、Tag、Image |
 | 浮层与菜单 | Dialog、AlertDialog、Drawer、Popover、Tooltip、DropdownMenu、Portal、Popconfirm |
@@ -1310,6 +1310,40 @@ function PortaledDigest() {
 - **状态。** 选中值和展开状态可分别使用 `defaultValue`、`defaultOpen` 初始化，或分别传入 `value` 与 `onValueChange`、`open` 与 `onOpenChange`。受控空值为 `null`。选择新值时先请求更新值，再请求关闭。自定义 DOM 时可直接使用 [useSelect](packages/react/src/select/use-select.ts) 的 `move`、`choose`、`show`、`close` 和语义属性。
 - **表单。** 在 Select 或 SelectTrigger 上传入 `name`，必要时用 `form` 指向外部表单。隐藏输入跟随触发按钮，空值、禁用字段和禁用选项不提交。重置表单恢复非受控初始值，不触发 `onValueChange`。
 - **布局。** 默认原地渲染，服务端输出已选文本并隐藏列表。使用 Portal 时只迁移列表。选项就绪后由 [trackPosition](packages/dom/src/positioning/track-position.ts) 定位。完整组件可通过 `contentProps` 指定 `side`、`align`、`offset` 和 `data-ui-motion`。参见 [Registry](registry/ui/select.tsx)、[Playground](apps/playground/src/SelectExamples.tsx) 和[测试](tests/select.test.tsx)。
+
+## CascadeSelect
+
+[CascadeSelect](packages/react/src/cascade-select/cascade-select.tsx) 用一个下拉框选择完整路径。通过 `mode` 切换树形选择和多级菜单，已选值在切换时保留。
+
+```tsx
+import { CascadeSelect } from '@kingne/ui-engine-react/ui';
+
+const regions = [
+  { value: 'zj', label: '浙江', children: [
+    { value: 'hz', label: '杭州' },
+    { value: 'nb', label: '宁波' },
+  ] },
+  { value: 'js', label: '江苏', children: [
+    { value: 'nj', label: '南京' },
+    { value: 'sz', label: '苏州' },
+  ] },
+];
+
+export function DeliveryRegion({ mode }: { mode: 'tree' | 'menu' }) {
+  return (
+    <CascadeSelect aria-label="配送地区" items={regions} mode={mode}
+      multiple clearable name="region" defaultValue={[['zj', 'hz']]} />
+  );
+}
+```
+
+- **树形选择**　`mode="tree"` 在同一列内缩进展示各级节点。点击父项或按回车展开、收起分支。上下键沿可见节点移动，左右键展开或返回上级。
+- **多级菜单**　`mode="menu"` 为默认值。点击父项时向右展开下一列，左右键切换层级，上下键在当前列内移动。
+- **选项与搜索**　每项提供字符串 `value`、`label` 和可选的 `children`、`disabled`。同级值唯一，不同分支可重复。两种模式都支持搜索完整路径，搜索词可用空格分隔。按 Esc 关闭面板。
+- **单选和多选**　默认单选，选择末级后回传一条路径，例如 `['js', 'nj']`。开启 `multiple` 后使用路径数组。勾选“浙江”会选中杭州和宁波，取消其中一项后浙江显示半选。再次勾选半选父项会补全，取消全选父项会清除该分支。禁用项不参与联动。点击父项名称或按回车浏览分支，点击复选框或按空格切换勾选。每次操作立即回传按树顺序排列的末级路径，“完成”只关闭面板。
+- **一键清空**　两种模式默认提供清空按钮，点击后清空全部路径，包括搜索时隐藏的选项，焦点返回触发按钮。可用 `clearable={false}` 隐藏按钮，或用 `clearLabel` 设置可访问名称。清空时 `onValueChange` 收到 `[]`。
+- **状态和表单**　用 `value` 与 `onValueChange` 受控，或用 `defaultValue` 初始化。通过 `new FormData(form).getAll('region')` 读取同名字段。单选按层级提交，多选每个值是一条 JSON 编码路径，例如 `'["zj","hz"]'`，用 `JSON.parse` 还原。禁用项和未选中项不提交。用 `form` 关联外部表单，重置时恢复非受控初值。
+- **自定义布局**　[useCascadeSelect](packages/react/src/cascade-select/use-cascade-select.ts) 提供单选动作 `selectPath(path)` 和 `clear()`。多选使用 [useCascader](packages/react/src/cascader/use-cascader.ts) 的 `multiple: true`、`select(path)`、`clear()` 和 `reset()`。如需分开摆放各级下拉框，可以在 `CascadeSelectRoot` 中按 `cascade.levels` 渲染 Select，展开 `cascade.getLevelProps(index)` 并绑定 `onValueChange={key => cascade.choose(index, key)}`。参见 [Playground](apps/playground/src/CascadeSelectExamples.tsx)、[Registry](registry/ui/cascade-select.tsx) 和[行为测试](tests/cascade-select.test.tsx)。
 
 ## Combobox
 

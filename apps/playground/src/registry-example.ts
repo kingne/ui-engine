@@ -5,6 +5,7 @@ const owners: Record<string, string> = {
   CardContent: 'Card',
   CardFooter: 'Card',
   CardHeader: 'Card',
+  CascadeSelectRoot: 'CascadeSelect',
   CheckboxGroupAll: 'CheckboxGroup',
   InputGroupAddon: 'InputGroup',
   ItemActions: 'Item',

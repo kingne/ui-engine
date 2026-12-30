@@ -28,7 +28,7 @@ const item = `${treeItemClassName} [&[role=treeitem]]:ps-2 aria-expanded:bg-prim
   [&:not([aria-expanded])>[data-tree-toggle]]:hidden
   [&[aria-expanded=true]>[data-tree-toggle]]:-rotate-90 rtl:[&[aria-expanded=true]>[data-tree-toggle]]:rotate-90`;
 
-function contentStyles({
+export function cascaderContentStyles({
   className = '',
   searchClassName = '',
   treeClassName = '',
@@ -54,7 +54,9 @@ export function CascaderTrigger({ className = '', ...props }: CascaderTriggerPro
 }
 
 export function CascaderContent(props: CascaderContentProps) {
-  return <HeadlessContent data-ui-motion="panel-enter" {...props} {...contentStyles(props)} />;
+  return (
+    <HeadlessContent data-ui-motion="panel-enter" {...props} {...cascaderContentStyles(props)} />
+  );
 }
 
 export function Cascader({ triggerClassName = '', ...props }: CascaderProps) {
@@ -63,7 +65,7 @@ export function Cascader({ triggerClassName = '', ...props }: CascaderProps) {
       data-ui-motion="panel-enter"
       {...props}
       triggerClassName={`${trigger} ${triggerClassName}`}
-      {...contentStyles(props)}
+      {...cascaderContentStyles(props)}
     />
   );
 }

@@ -84,6 +84,12 @@ export function useTreeState(options: UseTreeOptions, view?: TreeView) {
     } else if (current !== single) selection.field.set(single);
   });
 
+  function readChecked() {
+    // The rendered snapshot resolves branch shorthand. Subsequent local writes contain leaves.
+    const latest = readSelection();
+    return latest !== current && Array.isArray(latest) ? latest : checked;
+  }
+
   function select(key: string) {
     const row = nodes.get(key);
     if (disabled || !row || row.disabled) return;
@@ -96,9 +102,7 @@ export function useTreeState(options: UseTreeOptions, view?: TreeView) {
 
     const targets = selectable.slice(row.start, row.end);
     if (!targets.length) return;
-    // The rendered snapshot resolves branch shorthand. A later local write already contains leaves.
-    const latest = readSelection();
-    const next = new Set<string>(latest !== current && Array.isArray(latest) ? latest : checked);
+    const next = new Set<string>(readChecked());
     const clear = targets.every((leaf) => next.has(leaf));
     for (const leaf of targets) {
       if (clear) next.delete(leaf);
@@ -107,6 +111,17 @@ export function useTreeState(options: UseTreeOptions, view?: TreeView) {
     const ordered = leaves.filter((leaf) => next.has(leaf));
     selection?.field.set(ordered);
     options.onValueChange?.([...ordered]);
+  }
+
+  // Bulk actions belong to the full selection, even while a search hides some rows.
+  function clearMultiple() {
+    if (!options.multiple || disabled || !readChecked().length) return;
+    selection?.field.set([]);
+    options.onValueChange?.([]);
+  }
+
+  function resetSelection() {
+    if (selection) selection.field.set(selection.initial);
   }
 
   function setExpanded(key: string, wanted?: boolean) {
@@ -226,6 +241,8 @@ export function useTreeState(options: UseTreeOptions, view?: TreeView) {
     tree,
     getItem: (key: string) => full.nodes.get(key)?.item,
     available,
+    clearMultiple,
+    resetSelection,
   };
 }
 

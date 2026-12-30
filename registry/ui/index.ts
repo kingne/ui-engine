@@ -8,6 +8,7 @@ export * from './breadcrumb';
 export * from './button';
 export * from './calendar';
 export * from './card';
+export * from './cascade-select';
 export * from './cascader';
 export * from './checkbox';
 export * from './checkbox-group';

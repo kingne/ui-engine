@@ -6,6 +6,7 @@ import {
   Breadcrumb,
   Button,
   Card,
+  CascadeSelect,
   Cascader,
   Checkbox,
   CheckboxGroup,
@@ -256,6 +257,19 @@ export function Preview({ name }: { name: string }) {
       return <OtpInput length={4} defaultValue="027" />;
     case 'Select':
       return <Select aria-label="角色" items={items} defaultValue="design" />;
+    case 'CascadeSelect':
+      return (
+        <CascadeSelect
+          aria-label="配送地区"
+          className="w-full max-w-64"
+          mode="tree"
+          defaultValue={['zj', 'hz']}
+          items={[
+            { value: 'zj', label: '浙江', children: [{ value: 'hz', label: '杭州' }] },
+            { value: 'js', label: '江苏', children: [{ value: 'nj', label: '南京' }] },
+          ]}
+        />
+      );
     case 'Combobox':
       return <Combobox aria-label="角色" items={items} placeholder="搜索角色" className="w-full" />;
     case 'MultiSelect':

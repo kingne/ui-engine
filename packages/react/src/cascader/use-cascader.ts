@@ -94,7 +94,7 @@ export function useCascader(options: UseCascaderOptions) {
         })
         .map((entry) => ({ value: entry.key, label: entry.text, disabled: entry.disabled }))
     : data.nodes;
-  const { tree, available } = useTreeState(state, {
+  const { tree, available, clearMultiple, resetSelection } = useTreeState(state, {
     items,
     isExpanded: (key) => isOnRoute(data.getEntry(key).path, activePath),
     setExpanded,
@@ -141,7 +141,12 @@ export function useCascader(options: UseCascaderOptions) {
     popover,
     open: popover.open,
     ...(tree.multiple
-      ? ({ multiple: true, value: selected.map((entry) => entry.path) } as const)
+      ? ({
+          multiple: true,
+          value: selected.map((entry) => entry.path),
+          clear: clearMultiple,
+          reset: resetSelection,
+        } as const)
       : ({ multiple: false, value: selected[0]?.path ?? null } as const)),
     selected: selected.map((entry) => entry.item),
     summary: selected.map((entry) => entry.text).join('、'),

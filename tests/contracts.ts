@@ -4,6 +4,7 @@ import {
   type AccordionTriggerProps,
   type AlertDialogProps,
   type CalendarProps,
+  type CascadeSelectProps,
   type CascaderContentProps,
   type CascaderProps,
   type CheckboxGroupItemProps,
@@ -78,6 +79,7 @@ import {
   type TreeSelectContentProps,
   type TreeSelectProps,
   useAccordion,
+  useCascadeSelect,
   useCascader,
   useCheckbox,
   useCheckboxGroup,
@@ -213,6 +215,36 @@ export function useCheckboxTypesOnly() {
   // @ts-expect-error The input type is fixed.
   const type: CheckboxProps = { type: 'radio' };
   return { checkbox, controlled, override, type };
+}
+
+export function useCascadeSelectTypesOnly() {
+  const items = [{ value: 'a', label: 'A', children: [{ value: 'b', label: 'B' }] }] as const;
+  const cascade = useCascadeSelect({ items, value: [], onValueChange: (path) => path.join('/') });
+  // @ts-expect-error Controlled paths require a change handler.
+  useCascadeSelect({ items, value: ['a'] });
+  // @ts-expect-error A path has only one owner.
+  useCascadeSelect({ items, value: [], defaultValue: [], onValueChange() {} });
+  // @ts-expect-error A path is an array, even for a single level.
+  useCascadeSelect({ items, defaultValue: 'a' });
+  // @ts-expect-error The group needs an accessible name.
+  const unnamed: CascadeSelectProps = { items };
+  // @ts-expect-error Only the tree and menu layouts are supported.
+  const invalid: CascadeSelectProps = { items, 'aria-label': 'Place', mode: 'flat' };
+  const base = { items, 'aria-label': 'Place', multiple: true } as const;
+  const multi: CascadeSelectProps = {
+    items,
+    'aria-label': 'Place',
+    multiple: true,
+    value: [['a', 'b']],
+    onValueChange: (paths) => paths.map((path) => path.join('/')),
+  };
+  // @ts-expect-error A controlled multi-selection requires a change handler.
+  const missing: CascadeSelectProps = { ...base, value: [] };
+  // @ts-expect-error Multi-selection needs an array of paths.
+  const flat: CascadeSelectProps = { ...base, defaultValue: ['a', 'b'] };
+  // @ts-expect-error Controlled and uncontrolled paths are mutually exclusive.
+  const both: CascadeSelectProps = { ...base, value: [], defaultValue: [], onValueChange() {} };
+  return { cascade, unnamed, invalid, multi, missing, flat, both };
 }
 
 export function useSelectTypesOnly() {

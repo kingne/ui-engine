@@ -24,6 +24,7 @@ import {
 } from '@kingne/ui-engine-react/ui';
 import { type ComponentType, useState } from 'react';
 import { AccordionExamples } from './AccordionExamples';
+import { CascadeSelectExamples } from './CascadeSelectExamples';
 import { CascaderExamples } from './CascaderExamples';
 import { CheckboxExamples } from './CheckboxExamples';
 import { CheckboxGroupExamples } from './CheckboxGroupExamples';
@@ -380,6 +381,7 @@ const demos: Record<string, ComponentType> = {
   RadioGroup: RadioGroupExamples,
   RowSelection: RowSelectionExamples,
   Select: SelectExamples,
+  CascadeSelect: CascadeSelectExamples,
   Slider: SliderExamples,
   Switch: SwitchExamples,
   Table: TableExamples,

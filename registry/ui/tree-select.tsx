@@ -21,7 +21,7 @@ const panel = `z-30 w-72 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-1rem)] over
   [&>button]:mt-2 [&>button]:w-full [&>button]:cursor-pointer [&>button]:rounded-md [&>button]:bg-primary
   [&>button]:py-2 [&>button]:font-medium [&>button]:text-primary-foreground [&>button:hover]:bg-primary/90`;
 
-function contentStyles({
+export function treeSelectContentStyles({
   className = '',
   searchClassName = '',
   treeClassName: tree = '',
@@ -45,7 +45,9 @@ export function TreeSelectTrigger({ className = '', ...props }: TreeSelectTrigge
 }
 
 export function TreeSelectContent(props: TreeSelectContentProps) {
-  return <HeadlessContent data-ui-motion="panel-enter" {...props} {...contentStyles(props)} />;
+  return (
+    <HeadlessContent data-ui-motion="panel-enter" {...props} {...treeSelectContentStyles(props)} />
+  );
 }
 
 export function TreeSelect({ triggerClassName = '', ...props }: TreeSelectProps) {
@@ -54,7 +56,7 @@ export function TreeSelect({ triggerClassName = '', ...props }: TreeSelectProps)
       data-ui-motion="panel-enter"
       {...props}
       triggerClassName={`${trigger} ${triggerClassName}`}
-      {...contentStyles(props)}
+      {...treeSelectContentStyles(props)}
     />
   );
 }

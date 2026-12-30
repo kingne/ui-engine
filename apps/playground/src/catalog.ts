@@ -174,6 +174,39 @@ export const groups: { title: string; items: Entry[] }[] = [
         jsx: `<Select aria-label="角色" placeholder="选择角色" items={${choices}} />`,
       },
       {
+        name: 'CascadeSelect',
+        title: '级联下拉选择器',
+        description:
+          '树形选择和多级菜单都支持单选、多选和一键清空。勾选父项可批量选择下级，横线表示部分选中。',
+        parts: 'CascadeSelect, SegmentedControl',
+        react: 'useState',
+        setup: `const [mode, setMode] = useState('tree');
+  const regions = [
+    { value: 'zj', label: '浙江', children: [
+      { value: 'hz', label: '杭州', children: [
+        { value: 'xh', label: '西湖区' },
+        { value: 'bj', label: '滨江区' },
+      ] },
+      { value: 'nb', label: '宁波', children: [{ value: 'yz', label: '鄞州区' }] },
+    ] },
+    { value: 'js', label: '江苏', children: [
+      { value: 'nj', label: '南京', children: [{ value: 'xw', label: '玄武区' }] },
+      { value: 'sz', label: '苏州', children: [{ value: 'gs', label: '姑苏区' }] },
+    ] },
+  ];`,
+        jsx: `<div className="grid w-72 max-w-full gap-4">
+    <SegmentedControl legend="展示方式" value={mode} onValueChange={setMode}
+      items={[
+        { value: 'tree', label: '树形选择' },
+        { value: 'menu', label: '多级菜单' },
+      ]} />
+    <CascadeSelect aria-label="配送地区" placeholder="选择省 / 市 / 区"
+      multiple clearable defaultValue={[['zj', 'hz', 'xh']]}
+      mode={mode === 'tree' ? 'tree' : 'menu'}
+      triggerClassName="w-full" items={regions} />
+  </div>`,
+      },
+      {
         name: 'Combobox',
         title: '可搜索选择器',
         description: '输入关键词过滤列表，支持中文输入法和键盘导航。',

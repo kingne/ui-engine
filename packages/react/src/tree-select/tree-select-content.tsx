@@ -117,13 +117,23 @@ export function TreePickerPanel({
   );
 }
 
-export function TreeSelectContent({
+export function TreeSelectContent(props: TreeSelectContentProps) {
+  return <TreePickerList {...props} />;
+}
+
+type TreePickerListProps = Omit<TreeSelectContentProps, 'picker'> & {
+  picker: TreePickerPanelProps['picker'];
+  browseBranches?: boolean;
+};
+
+export function TreePickerList({
   picker,
+  browseBranches = false,
   treeClassName,
   itemClassName,
   label,
   ...props
-}: TreeSelectContentProps) {
+}: TreePickerListProps) {
   const input = useRef<HTMLInputElement>(null);
   const { tree, first } = picker;
   return (
@@ -135,10 +145,22 @@ export function TreeSelectContent({
             tree={tree}
             value={item.value}
             className={itemClassName}
+            onClick={(event) => {
+              if (
+                !browseBranches ||
+                !item.children?.length ||
+                item.disabled ||
+                tree.disabled ||
+                event.defaultPrevented ||
+                (event.target as Element).hasAttribute('data-tree-check')
+              )
+                return;
+              event.preventDefault();
+              event.currentTarget.focus();
+              tree.toggleExpanded(item.value);
+            }}
             onKeyDown={(event) => {
               if (
-                item.value !== first ||
-                event.key !== 'ArrowUp' ||
                 event.defaultPrevented ||
                 event.nativeEvent.isComposing ||
                 event.altKey ||
@@ -147,8 +169,17 @@ export function TreeSelectContent({
                 event.shiftKey
               )
                 return;
-              event.preventDefault();
-              input.current?.focus();
+              if (
+                browseBranches &&
+                item.children?.length &&
+                (event.key === 'Enter' || (!tree.multiple && event.key === ' '))
+              ) {
+                event.preventDefault();
+                if (!event.repeat) tree.toggleExpanded(item.value);
+              } else if (item.value === first && event.key === 'ArrowUp') {
+                event.preventDefault();
+                input.current?.focus();
+              }
             }}
           >
             {item.label}
